@@ -1,12 +1,15 @@
 // Parça kutusu: bütün nesneler kodla çizilir, dosya indirilmez.
 import * as T from 'three';
+import { yumusat } from './gorsel.js?v=1';
 const C = new T.Color(), V = new T.Vector3(), Mx = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler();
 export class B {
-  constructor() { this.p = []; this.n = []; this.c = []; this.f = []; }
+  // d: 1 uzak (sade), 2 yakın (yuvarlatılmış, ayrıntılı); P: palet, r: gövde pürüzlülüğü, m: gövde metalliği
+  constructor(d = 1, P = {}, r = .7, m = 0) { this.p = []; this.n = []; this.c = []; this.f = []; this.d = d; this.P = P; this.r = r; this.m = m; this.mz = new Map(); }
+  malz(c, t, e) { let k = this.mz.get(c); if (!k) { const P = this.P; k = c === P.glass || c === '#a9ecff' || c === '#bfe8ff' ? [.07, .15] : c === P.water || c === '#2f6f9f' ? [.05, 0] : c === P.lit ? [.12, 0] : c === '#2a2a33' ? [.42, .1] : METAL.has(c) ? [.3, .85] : c === '#ffd23f' ? [.32, .35] : c === P.wood || c === P.trunk ? [.82, 0] : c === P.stone ? [.9, 0] : P.roof?.includes(c) ? [.55, 0] : [.68, 0]; this.mz.set(c, k); } return t ? [this.r, this.m] : k; }
   tri(a, b, c, col, t = 0, e = 0) {
     const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
     let x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx; const l = Math.hypot(x, y, z); if (l < 1e-9) return; x /= l; y /= l; z /= l;
-    C.set(col); this.p.push(...a, ...b, ...c); for (let i = 0; i < 3; i++) { this.n.push(x, y, z); this.c.push(C.r, C.g, C.b); this.f.push(t, e); }
+    C.set(col); this.p.push(...a, ...b, ...c); const q = this.malz(col, t, e), ee = e > 0 && col === this.P.lit ? e + 2 : e; for (let i = 0; i < 3; i++) { this.n.push(x, y, z); this.c.push(C.r, C.g, C.b); this.f.push(t, ee, q[0], q[1]); }
   }
   quad(a, b, c, d, col, t, e) { this.tri(a, b, c, col, t, e); this.tri(a, c, d, col, t, e); }
   // halkaları birleştir: her halka [[x,z]...], y
@@ -20,26 +23,30 @@ export class B {
     const r = o.r ?? Math.min(w, h, d) * .13, W = w / 2, D = d / 2, k = o.k ?? 1; // k: üst daralma
     const ring = (s, i) => { const a = W * s - i, b = D * s - i; return [[-a + r, -b], [-a, -b + r], [-a, b - r], [-a + r, b], [a - r, b], [a, b - r], [a, -b + r], [a - r, -b]].map(q => [x + q[0], z + q[1]]); };
     if (r <= 0) { const q = s => [[-W, -D], [-W, D], [W, D], [W, -D]].map(a => [x + a[0] * s, z + a[1] * s]); return this.loft([{ y, p: q(1) }, { y: y + h, p: q(k) }], col, o); }
+    if (this.d > 1 && Math.min(w, d) > .12) { const q = Math.max(W, D) > .3 ? 3 : 2, R = (s, i) => { const a = W * s - i, b = D * s - i, e = Math.min(r, a, b), P = []; for (const [sx, sz, a0] of [[-1, -1, 3], [-1, 1, 2], [1, 1, 1], [1, -1, 0]]) for (let j = 0; j <= q; j++) { const g = (a0 + 1 - j / q) * Math.PI / 2; P.push([x + sx * (a - e) + Math.sin(g) * e, z + sz * (b - e) + Math.cos(g + Math.PI) * e]); } return P; }, g = h > .5 && W > .3 ? r * .35 : 0, L = [{ y, p: R(1, g) }]; if (g) L.push({ y: y + g, p: R(1, 0) }); L.push({ y: y + h - r, p: R(k, 0) }, { y: y + h - r * .3, p: R(k, r * .3) }, { y: y + h, p: R(k, r) }); return this.loft(L, col, o); }
     return this.loft([{ y, p: ring(1, 0) }, { y: y + h - r, p: ring(k, 0) }, { y: y + h, p: ring(k, r * .8) }], col, o);
   }
   cyl(x, y, z, r, h, col, o = {}) {
-    const n = o.n || 10, r2 = o.r2 ?? r, ph = o.ph ?? (n === 4 ? Math.PI / 4 : 0), ring = R => Array.from({ length: n }, (_, i) => { const a = -i / n * Math.PI * 2 + ph; return [x + Math.cos(a) * R, z + Math.sin(a) * R]; });
+    const n0 = o.n || 10, n = this.d > 1 && n0 > 4 ? Math.round(n0 * (r > .3 || o.r2 > .3 ? 2 : 1.5)) : n0, r2 = o.r2 ?? r, ph = o.ph ?? (n === 4 ? Math.PI / 4 : 0), ring = R => Array.from({ length: n }, (_, i) => { const a = -i / n * Math.PI * 2 + ph; return [x + Math.cos(a) * R, z + Math.sin(a) * R]; });
+    const pah = this.d > 1 && r2 > .12 && h > .2 && n > 4 ? Math.min(r2, h) * .12 : 0; if (pah) return this.loft([{ y, p: ring(r) }, { y: y + h - pah, p: ring(r2) }, { y: y + h - pah * .3, p: ring(r2 - pah * .3) }, { y: y + h, p: ring(r2 - pah) }], col, o);
     return this.loft([{ y, p: ring(r) }, { y: y + h, p: ring(Math.max(r2, .001)) }], col, o);
   }
   cone(x, y, z, r, h, col, o = {}) { return this.cyl(x, y, z, r, h, col, { ...o, r2: 0 }); }
   // yuvarlak, sy: basıklık, half: yarım küre
   ball(x, y, z, r, col, o = {}) {
-    const n = o.n || 9, m = o.half ? 3 : (o.m || 5), sy = o.sy ?? 1, R = []; const a0 = o.half ? 0 : -Math.PI / 2;
+    const D2 = this.d > 1, n = Math.round((o.n || 9) * (D2 ? r > .2 ? 2 : 1.4 : 1)), m = Math.round((o.half ? 3 : (o.m || 5)) * (D2 ? r > .2 ? 2 : 1.4 : 1)), sy = o.sy ?? 1, R = []; const a0 = o.half ? 0 : -Math.PI / 2;
     for (let i = 0; i <= m; i++) { const a = a0 + (Math.PI / 2 - a0) * i / m, q = Math.max(Math.cos(a) * r, .001); R.push({ y: y + Math.sin(a) * r * sy, p: Array.from({ length: n }, (_, k) => { const b = -k / n * Math.PI * 2 + (i % 2) * .0; return [x + Math.cos(b) * q, z + Math.sin(b) * q]; }) }); }
     return this.loft(R, col, o);
   }
   gable(x, y, z, w, h, d, col, o = {}) { // sırt x ekseni boyunca
     const W = w / 2, D = d / 2, a = [x - W, y, z - D], b = [x + W, y, z - D], c = [x + W, y, z + D], e = [x - W, y, z + D], l = [x - W, y + h, z], r = [x + W, y + h, z];
+    if (this.d > 1 && w > 2) { const N = Math.max(4, Math.round(Math.hypot(D, h) / .42)), kal = .07, koyu = '#' + new T.Color(col).multiplyScalar(.72).getHexString(); for (const s of [1, -1]) for (let i = 0; i < N; i++) { const f = u => [z + s * D * (1 - u), y + h * u], [z0, y0] = f(i / N), [z1, y1] = f((i + 1) / N), A = [x - W * s, y0 + kal, z0 + s * .03], B_ = [x + W * s, y0 + kal, z0 + s * .03], C_ = [x + W * s, y1 + .01, z1], D_ = [x - W * s, y1 + .01, z1]; this.quad(A, B_, C_, D_, i % 2 ? col : '#' + new T.Color(col).multiplyScalar(.93).getHexString(), o.t, o.e); this.quad([x - W * s, y0 - .02, z0], [x + W * s, y0 - .02, z0], B_, A, koyu, o.t, o.e); } this.box(x, y + h - .04, z, w * 1.01, .16, .26, koyu, { r: .05 }); }
     this.quad(e, c, r, l, col, o.t, o.e); this.quad(b, a, l, r, col, o.t, o.e); this.tri(a, e, l, o.side || col, o.st ?? o.t, 0); this.tri(c, b, r, o.side || col, o.st ?? o.t, 0); return this;
   }
   win(x, y, z, w, h, f, col, e = 0) { // f: 0 +z, 1 +x, 2 -z, 3 -x
     const s = w / 2, P = [[[-s, 0], [s, 0]], [[0, s], [0, -s]], [[s, 0], [-s, 0]], [[0, -s], [0, s]]][f], a = P[0], b = P[1];
-    this.quad([x + a[0], y, z + a[1]], [x + b[0], y, z + b[1]], [x + b[0], y + h, z + b[1]], [x + a[0], y + h, z + a[1]], col, 0, e); return this;
+    this.quad([x + a[0], y, z + a[1]], [x + b[0], y, z + b[1]], [x + b[0], y + h, z + b[1]], [x + a[0], y + h, z + a[1]], col, 0, e);
+    if (this.d > 1 && !this.sus && w * h > .3 && (col === this.P.lit || col === this.P.glass)) { const c = this.P.night > .5 ? this.P.stone : this.P.trim, k = .07, yx = f % 2; const B1 = (u, v, L, H, q) => this.box(x + (yx ? 0 : u), y + v, z + (yx ? u : 0), yx ? q : L, H, yx ? L : q, c, { r: 0 }); B1(0, -k, w + k * 2, k, .16); B1(0, h, w + k * 2, k, .1); B1(-s - k / 2, 0, k, h, .1); B1(s + k / 2, 0, k, h, .1); if (w > .8) B1(0, 0, k * .7, h, .06); if (h > .8 && w < 1.4) B1(0, h * .5, w, k * .7, .06); } return this;
   }
   wins(x, z, w, d, y, h, nx, ny, col, e = 0, k = .55) { // dört cepheye pencere ızgarası
     for (let f = 0; f < 4; f++) { const L = f % 2 ? d : w, D = (f % 2 ? w : d) / 2 + .03, g = L * .88 / nx; for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const u = -L * .44 + g * (i + .5), q = h / ny, yy = y + q * j + q * (1 - k) / 2; const p = [[u, D], [D, -u], [-u, -D], [-D, u]][f]; this.win(x + p[0], yy, z + p[1], g * .62, q * k, f, col, (i * 7 + j * 5 + f) % 3 ? e : e * .25); } }
@@ -49,8 +56,11 @@ export class B {
     Mx.compose(new T.Vector3(dx, dy, dz), Q.setFromEuler(E.set(rx, ry, rz)), new T.Vector3(s, s, s)); for (let i = i0; i < this.p.length; i += 3) { V.fromArray(this.p, i).applyMatrix4(Mx).toArray(this.p, i); V.fromArray(this.n, i).applyQuaternion(Q).toArray(this.n, i); } return this;
   }
   get i() { return this.p.length; }
-  geo() { const g = new T.BufferGeometry(), a = (n, d, s) => g.setAttribute(n, new T.BufferAttribute(new Float32Array(d), s)); a('position', this.p, 3); a('normal', this.n, 3); a('color', this.c, 3); a('fx', this.f, 2); return g; }
+  geo() { const g = new T.BufferGeometry(), a = (n, d, s) => g.setAttribute(n, new T.BufferAttribute(new Float32Array(d), s)); a('position', this.p, 3); g.setAttribute('normal', new T.BufferAttribute(yumusat(this.p, this.n, .45), 3)); a('color', this.c, 3); a('fx', this.f, 4); return g; }
 }
+const METAL = new Set(['#cfd8e3', '#8fa3b8', '#8b93a8', '#aab4c8', '#8b93c8']);
+// gövde (renklenen kısım) malzemesi: [pürüz, metal]
+export const YUZ = { araba: [.2, .25], taksi: [.2, .25], otobus: [.25, .2], kamyonet: [.24, .2], cip: [.35, .1], sekerara: [.18, 0], ucanara: [.16, .4], karaara: [.2, .4], karmobil: [.22, .2], kristal: [.08, .1], kristalagac: [.08, .1], jelibon: [.14, 0], seker: [.12, 0], lolipop: [.14, 0], donut: [.2, 0], cupcake: [.35, 0], balkabagi: [.4, 0], hediye: [.35, .1], mantar: [.4, 0], devmantar: [.35, 0], agac: [.92, 0], cali: [.92, 0], selvi: [.92, 0], cam: [.92, 0], karcam: [.85, 0], palmiye: [.7, 0], kaktus: [.75, 0], egrelti: [.8, 0], kaya: [.95, 0], testi: [.5, 0], sorf: [.2, 0], kayik: [.35, 0], posta: [.35, .2], robot: [.25, .3], pil: [.3, .2] };
 const t = { t: 1 }, W = '#ffffff', K = '#2a2a33';
 const wheels = (b, x, z, r = .24, w = .2) => { for (const i of [-1, 1]) for (const j of [-1, 1]) { const k = b.i; b.cyl(0, -w / 2, 0, r, w, K, { n: 8 }); b.mv(k, i * x, r, j * z, 0, 0, Math.PI / 2); } };
 const body = (b, c = W, skin = '#f0c49a') => { b.cyl(0, 0, 0, .15, .28, '#3d4a6b', { n: 6 }); b.cyl(0, .28, 0, .2, .42, c, { n: 7, r2: .14, t: 1 }); b.ball(0, .86, 0, .17, skin, { n: 7, m: 4 }); };

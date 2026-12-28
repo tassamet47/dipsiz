@@ -1,6 +1,6 @@
 // Şehir üretici: aynı numara herkeste aynı şehri verir.
 import * as T from 'three';
-import { B, M, TEMA } from './models.js?v=1';
+import { B, M, TEMA, YUZ } from './models.js?v=2';
 export const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const hash = n => { n = Math.imul(n ^ 0x9E3779B9, 0x85EBCA6B); n ^= n >>> 13; n = Math.imul(n, 0xC2B2AE35); return (n ^ n >>> 16) >>> 0; };
 const hsl = (h, s, l) => '#' + new T.Color().setHSL(((h % 360) + 360) % 360 / 360, s, l).getHexString();
@@ -57,7 +57,7 @@ class Izgara { constructor() { this.m = new Map(); } k(x, z) { return (Math.floo
 export function kur(sp) {
   const r = rng(sp.seed ^ 0x51ED), P = sp.pal, S = k => TEMA[sp.parca[k]], tip = {}, types = [], objs = [], G = new Izgara();
   const tint = k => k === 'acc' ? P.accs : k === 'glass' ? P.glassT : k === 'pale' ? ['#ffffff', '#fff3dc', '#ffe9c9'] : k === 'stone' ? [P.stone] : k === 'cloth' ? P.cloth : k === 'leaf' ? P.leaf : k === 'clay' ? P.clay : k === 'wall' ? P.wall : k === 'car' ? P.car : k === 'dino' ? P.dino : ['#ffffff'];
-  const T_ = ad => { if (tip[ad]) return tip[ad]; const [label, tk, fn] = M[ad], b = new B(); fn(b, P); const geo = b.geo(); geo.computeBoundingBox(); const q = geo.boundingBox, hx = Math.max(-q.min.x, q.max.x), hz = Math.max(-q.min.z, q.max.z); const c = tint(tk).map(x => { const k = new T.Color(x); return [k.r, k.g, k.b]; }); return tip[ad] = types[types.push({ ad, label, geo, s: (hx + hz) * .55, f: Math.hypot(hx, hz) * .9, h: q.max.y, c }) - 1]; };
+  const T_ = ad => { if (tip[ad]) return tip[ad]; const [label, tk, fn] = M[ad], [pu, me] = YUZ[ad] || [.68, 0], b = new B(1, P, pu, me); fn(b, P); const geo = b.geo(), yakin = () => { const b = new B(2, P, pu, me); fn(b, P); return b.geo(); }; geo.computeBoundingBox(); const q = geo.boundingBox, hx = Math.max(-q.min.x, q.max.x), hz = Math.max(-q.min.z, q.max.z); const c = tint(tk).map(x => { const k = new T.Color(x); return [k.r, k.g, k.b]; }); return tip[ad] = types[types.push({ ad, label, geo, yakin, s: (hx + hz) * .55, f: Math.hypot(hx, hz) * .9, h: q.max.y, c }) - 1]; };
   const put = (ad, x, z, ry = 0, o = {}) => { const t = T_(ad), sc = o.sc ?? .88 + r() * .26, f = t.f * sc * (o.sik ?? 1); if (o.kon !== false && !G.bos(x, z, f)) return null; const c = pick(r, t.c), w = { t, x, z, y: 0, ry, sc, s: t.s * sc, f, c, st: 0, x0: x, z0: z }; objs.push(w); G.add(w); return w; };
 
   // yerleşim -> bloklar {x,z,ry,hx,hz,tip}, yollar, zemin çokgenleri
@@ -136,12 +136,12 @@ export function suru(o, dt) { // taşıt hareketi
 }
 // zemin örgüsü: katmanlı çokgenler, tek çizim
 export function zeminGeo(sh) {
-  const b = new B(), P = sh.tema;
+  const b = new B(1, sh.tema), P = sh.tema, kim = c => c === P.yol ? 1 : c === P.cizgi ? 3 : c === P.water ? 4 : c === P.wood ? 6 : c === P.kal ? 2 : 0; // zemin türü shader'a gider
   for (const z of sh.zem) { const n = z.p.length, q = z.k ? z.p.map(a => [a[0] * z.k, a[1] * z.k]) : z.p, v = a => [a[0], z.y, a[1]];
-    const up = (a, c, d) => { const s = (c[1] - a[1]) * (d[0] - a[0]) - (c[0] - a[0]) * (d[1] - a[1]); s > 0 ? b.tri(v(a), v(c), v(d), z.c) : b.tri(v(a), v(d), v(c), z.c); };
+    const up = (a, c, d) => { const s = (c[1] - a[1]) * (d[0] - a[0]) - (c[0] - a[0]) * (d[1] - a[1]); s > 0 ? b.tri(v(a), v(c), v(d), z.c, kim(z.c)) : b.tri(v(a), v(d), v(c), z.c, kim(z.c)); };
     if (z.halka) { const h = z.halka; for (let i = 0; i < h - 1; i++) { const a = q[i], c = q[i + 1], d = q[n - 1 - i], e = q[n - 2 - i]; up(a, c, e); up(a, e, d); } }
     else { let cx = 0, cz = 0; for (const a of q) { cx += a[0] / n; cz += a[1] / n; } for (let i = 0; i < n; i++) up([cx, cz], q[i], q[(i + 1) % n]); }
-    if (z.yan) for (let i = 0; i < n; i++) { const a = q[i], c = q[(i + 1) % n], S = (A, C, y0, y1, k) => { b.quad([A[0], y0, A[1]], [A[0], y1, A[1]], [C[0], y1, C[1]], [C[0], y0, C[1]], k); }; S(a, c, -1.1, 0, P.kal); S(a, c, -6, -1.1, P.yan); }
+    if (z.yan) for (let i = 0; i < n; i++) { const a = q[i], c = q[(i + 1) % n], S = (A, C, y0, y1, k) => { b.quad([A[0], y0, A[1]], [A[0], y1, A[1]], [C[0], y1, C[1]], [C[0], y0, C[1]], k, 5); }; S(a, c, -1.1, 0, P.kal); S(a, c, -6, -1.1, P.yan); }
   }
   return b.geo();
 }
