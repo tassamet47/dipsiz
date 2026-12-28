@@ -1,10 +1,11 @@
 import * as T from 'three';
-import { tarif, kur, zeminGeo, suru, rng, HUY, KOMBO } from './city.js?v=8';
-import { M, B, TEMA } from './models.js?v=8';
-import { Gorsel, Parcacik, hafifHepsi, ortamIsik, TUR, ortam, parcala, gurultu, koruyucu } from './gorsel.js?v=8';
-import { cal, ses, uyan, sarki, vurus, tempo } from './audio.js?v=8';
+import * as I from './ilerleme.js?v=9'; import { tanit } from './ek.js?v=9';
+import { tarif, kur, zeminGeo, suru, rng, HUY, KOMBO } from './city.js?v=9';
+import { M, B, TEMA } from './models.js?v=9';
+import { Gorsel, Parcacik, hafifHepsi, ortamIsik, TUR, ortam, parcala, gurultu, koruyucu } from './gorsel.js?v=9';
+import { cal, ses, uyan, sarki, vurus, tempo } from './audio.js?v=9';
 const $ = s => document.querySelector(s), el = id => document.getElementById(id), clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, k) => a + (b - a) * k;
-const KEY = 'dipsiz:v1', SURE = 90, HEDEF = .86, SIG = .92;
+const KEY = 'dipsiz:v1', HEDEF = .86, SIG = .92; let SURE = 90, MU = null; // moddayken süre ve geliştirmeler geçici
 const UPS = [['boy', 'Boy', 'Daha büyük başla'], ['hiz', 'Hız', 'Daha hızlı kay'], ['istah', 'İştah', 'Her lokmada daha çok büyü'], ['mik', 'Mıknatıs', 'Yakındakileri çek'], ['kaz', 'Kazanç', 'Daha çok altın']];
 const RUTBE = ['Nokta', 'Kapak', 'Rögar', 'Kuyu', 'Çukur', 'Göçük', 'Obruk', 'Krater', 'Uçurum', 'Kara Delik'], RR = i => .55 * 1.4 ** i;
 export const D = { hiz: 4.8, hu: .4, q: 162, boy: 1.075, istah: .14, hizA: .07, mik: .13, kaz: .18, odul: 420, taban: 25, fiyat: 32, artis: 1.36 };
@@ -148,7 +149,7 @@ function mat(o) { q1.setFromAxisAngle(Yv, o.ry); if (o.eg) { ax.set(o.ex, 0, o.e
 
 // ---------- tur
 let R; // çalışan tur
-const seviye = k => sp.tohum != null ? 7 : S.up[k];
+const seviye = k => MU ? MU[k] || 0 : sp.tohum != null ? 7 : S.up[k] + I.yet(k);
 function sifirla() {
   const r0 = .55 * D.boy ** seviye('boy');
   R = { st: 'ev', x: sh.bas[0], z: sh.bas[1], vx: 0, vz: 0, r: r0, rg: r0, r0, m: ara(r0, egri.r, egri.n), ye: 0, n: 0, t: SURE, seri: 0, ss: 0, ek: 0, altin: 0, buyuk: null, rut: rutbe(r0), g: { turbo: 0, mik: 0, dev: 0 }, gi: 0, gg: [], kam: 0, p: 0, say: new Map(), yeni: r0 };
@@ -258,11 +259,14 @@ function evCiz() {
   const rk = ser ? S.ser[sp.tohum] || 0 : S.rekor; el('ilr').style.transform = `scaleX(${Math.min(1, rk)})`; el('ilt').textContent = rk ? `En iyi turun %${Math.floor(rk * 100)}. ${ser ? 'Geçebilir misin?' : '%100 olunca şehir biter.'}` : ser ? '90 saniyede bu şehrin ne kadarını yutabilirsin?' : 'Şehrin tamamını yut, sıradaki şehre geç.';
   el('para').textContent = S.sinirsiz ? '∞' : ek(S.altin); el('para').parentNode.setAttribute('aria-label', S.sinirsiz ? 'Sınırsız altın' : ek(S.altin) + ' altın'); el('ups').innerHTML = UPS.map(([k, a, t]) => { const n = S.up[k], f = fiyat(n); return `<button data-u="${k}" class="${S.sinirsiz ? n < ENUST ? 'var' : '' : S.altin >= f ? 'var' : ''}" aria-label="${a}: ${t}. Seviye ${n + 1}, ${S.sinirsiz ? 'bedava' : f + ' altın'}"><span class="dl">${svg(k)}</span><b>${a}</b><small>Sv ${n + 1}</small><em>${S.sinirsiz ? n < ENUST ? '∞' : 'Son' : ek(f)}</em></button>`; }).join('');
 }
+function modBas(m) { perde(() => { MU = m.up; SURE = m.sure || 90; yukle(tarif(0, m.tohum)); giy(); kapat(); basla(); }); }
+function modKapa() { MU = null; SURE = 90; yukle(tarif(S.no)); giy(); evCiz(); ekran('ev'); K.w = genis() * .8; }
+function modSon(v) { S.yut += R.n; kaydet(); cal.bitti(); perde(() => { modKapa(); I.modBit(v); }); }
 function basla() { uyan(); cal.dugme(); sifirla(); R.st = 'hazir'; sonP = sonS = -1; el('sure').textContent = SURE; el('saat').style.setProperty('--p', 1); el('saat').classList.remove('az'); el('yuzde').textContent = '%0'; el('pb').style.transform = 'scaleX(0)'; el('rb').style.transform = 'scaleX(0)'; el('rn').textContent = RUTBE[R.rut]; ekran('oyun'); el('ipu').hidden = false; tempo(1); }
 function hareket() { if (R.st === 'hazir') { R.st = 'oyna'; el('ipu').hidden = true; } }
 function sonuc() {
-  R.sonuc = 1; const p = Math.min(1, R.kaz ? 1 : R.ye / topV), ser = sp.tohum != null; let al = 0, rek = false; S.tur++; S.yut += R.n;
-  if (ser) { const es = S.ser[sp.tohum] || 0; rek = p > es && es > 0; if (p > es) S.ser[sp.tohum] = +p.toFixed(4); const ks = Object.keys(S.ser); if (ks.length > 40) delete S.ser[ks[0]]; } else { al = Math.round((D.taban + D.odul * p ** .9) * (1 + D.kaz * S.up.kaz)) + R.ek; rek = p > S.rekor && S.rekor > 0; S.rekor = Math.max(S.rekor, p); }
+  R.sonuc = 1; const p = Math.min(1, R.kaz ? 1 : R.ye / topV), ser = sp.tohum != null; I.say('yut', R.n); I.enc('boy', R.rut + 1); if (I.mod()) return modSon(I.mod().son({ p, n: R.n, t: SURE - R.t, bit: R.kaz })); if (R.kaz) I.say('sehir'); I.oyna(18); let al = 0, rek = false; S.tur++; S.yut += R.n;
+  if (ser) { const es = S.ser[sp.tohum] || 0; rek = p > es && es > 0; if (p > es) S.ser[sp.tohum] = +p.toFixed(4); const ks = Object.keys(S.ser); if (ks.length > 40) delete S.ser[ks[0]]; } else { al = Math.round((D.taban + D.odul * p ** .9) * (1 + D.kaz * S.up.kaz) * I.kaz()) + R.ek; rek = p > S.rekor && S.rekor > 0; S.rekor = Math.max(S.rekor, p); }
   R.al = al; if (!R.kaz) cal.bitti(); const top = [...R.say].sort((a, b) => b[1] - a[1]).slice(0, 4);
   el('s-bas').textContent = R.kaz ? sp.ad + ' bitti!' : 'Süre doldu'; el('s-p').textContent = '%' + Math.floor(p * 100); el('s-rek').hidden = !rek; el('s-boy').textContent = RUTBE[R.rut]; el('s-n').textContent = ek(R.n); el('s-b').textContent = R.buyuk ? R.buyuk.t.label : 'Yok'; el('s-l').innerHTML = top.map(([t, n]) => `<li><b>${n}</b> ${t.label}</li>`).join('');
   el('s-al').hidden = ser; el('s-al').textContent = '+' + ek(al) + ' altın'; el('s-yeni').hidden = true;
@@ -297,7 +301,7 @@ function paylas() { const s = R.sonuc, ser = sp.tohum != null, u = location.orig
 document.addEventListener('click', e => { const b = e.target.closest('button,[data-a]'); if (!b) return; uyan(); const a = b.dataset.a;
   if (b.dataset.u) { const k = b.dataset.u, f = fiyat(S.up[k]); if (S.sinirsiz ? S.up[k] >= ENUST : S.altin < f) { cal.yok(); b.classList.remove('yok'); void b.offsetWidth; b.classList.add('yok'); return; } if (!S.sinirsiz) S.altin -= f; S.up[k]++; cal.al(); kaydet(); sifirla(); evCiz(); el('ups').querySelector(`[data-u=${k}]`).classList.add('oldu'); return; }
   if (b.dataset.c) { S.skin = +b.dataset.c; kaydet(); giy(); cerCiz(); cal.al(); return; }
-  if (a === 'basla') basla(); else if (a === 'kapat') { cal.dugme(); kapat(); } else if (a === 'bit') { if (R.st === 'hazir') { sifirla(); evCiz(); ekran('ev'); } else if (R.st === 'oyna') R.t = 0; }
+  if (a === 'basla') basla(); else if (a === 'kapat') { cal.dugme(); kapat(); } else if (a === 'bit') { if (R.st === 'hazir') { if (I.mod()) { I.modCik(); perde(modKapa); return; } sifirla(); evCiz(); ekran('ev'); } else if (R.st === 'oyna') R.t = 0; }
   else if (a === 'devam') { cal.dugme(); if (sp.tohum != null) { perde(() => { sifirla(); basla(); }); } else eve(tarif(S.no)); } else if (a === 'baska' || a === 'rast') serbest(1 + Math.random() * 999999);
   else if (a === 'kodgir') kodGir(); else if (a === 'git') { const n = parseInt(el('kod').value.replace(/\D/g, ''), 10); n ? serbest(n) : el('kod').focus(); } else if (a === 'don') { history.replaceState(0, '', location.pathname); eve(tarif(S.no)); } else if (a === 'paylas') paylas();
   else if (a === 'ses') { S.ses ^= 1; ses(S.ses, S.muz); ayar(); kaydet(); } else if (a === 'muz') { S.muz ^= 1; ses(S.ses, S.muz); ayar(); kaydet(); } else if (a) pencere(a); });
@@ -321,7 +325,7 @@ function bot(up, bec = .7, tohum) { const y = S.up, ps = sp; S.up = { ...bos().u
 function ekonomi(no, bec = .6, enc = 20) { // kaç turda biter?
   yukle(tarif(no)); const u = bos().up; let al = no > 1 ? 60 + Math.min(240, (no - 1) * 20) : 0; const L = []; for (let i = 1; i <= enc; i++) { const s = bot(u, bec); L.push(Math.round(s.p * 100)); if (s.p >= 1) break; al += Math.round((D.taban + D.odul * s.p ** .9) * (1 + D.kaz * u.kaz)) + s.ek; for (; ;) { const k = ['boy', 'hiz', 'istah', 'mik', 'kaz'].sort((a, b) => u[a] - u[b])[0]; if (al < fiyat(u[k])) break; al -= fiyat(u[k]); u[k]++; } } return { no, ad: sp.ad, obj: sh.objs.length, tur: L.length, yol: L.join(' '), up: Object.values(u).join('/') }; }
 
-ses(S.ses, S.muz); ayar(); boyut(); el('kombo').textContent = KOMBO.toLocaleString('tr-TR');
+tanit(I, { S, kaydet, gir: modBas, dur: x => dur = !!x, cal, evCiz: () => { if (document.body.dataset.e === 'ev') { sifirla(); evCiz(); } } }); ses(S.ses, S.muz); ayar(); boyut(); el('kombo').textContent = KOMBO.toLocaleString('tr-TR');
 const hs = location.hash.match(/s=(\d+)/); yukle(hs ? tarif(0, +hs[1]) : tarif(S.no)); giy(); evCiz(); ekran('ev'); K.w = genis() * .8; requestAnimationFrame(kare);
 addEventListener('hashchange', () => { const m = location.hash.match(/s=(\d+)/); if (m) serbest(+m[1]); });
-window.G = { ready: true, sahne: [sc, cam], D, bot, ekonomi, yukle, tarif, adim, kamera, doldur, get R() { return R; }, get S() { return S; }, get sh() { return sh; }, get K() { return K; }, dur: x => dur = x, ciz() { kamera(1); doldur(); ciz(); }, render: ciz, gor, prt, hazirla() { while (kuyruk.length) kuyruk.shift()(); }, get kirik() { return kirik; }, yikAdim, rd, yon, basla, sonuc, evCiz, eve, topV: () => topV, ort: () => koru.durum() };
+window.G = { ready: true, mu: (x, s) => { MU = x; SURE = s || 90; }, sahne: [sc, cam], D, bot, ekonomi, yukle, tarif, adim, kamera, doldur, get R() { return R; }, get S() { return S; }, get sh() { return sh; }, get K() { return K; }, dur: x => dur = x, ciz() { kamera(1); doldur(); ciz(); }, render: ciz, gor, prt, hazirla() { while (kuyruk.length) kuyruk.shift()(); }, get kirik() { return kirik; }, yikAdim, rd, yon, basla, sonuc, evCiz, eve, topV: () => topV, ort: () => koru.durum() };
