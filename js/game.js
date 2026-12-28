@@ -20,7 +20,7 @@ const fiyat = n => Math.round(D.fiyat * D.artis ** n / 5) * 5;
 // ---------- çizim düzeni
 const tel = matchMedia('(pointer:coarse)').matches, rd = new T.WebGLRenderer({ canvas: el('cv'), antialias: true, powerPreference: 'high-performance' });
 let dpr = Math.min(devicePixelRatio || 1, tel ? 1.75 : 2); rd.shadowMap.enabled = true; rd.shadowMap.type = tel ? T.PCFShadowMap : T.PCFSoftShadowMap;
-const sc = new T.Scene(), cam = new T.PerspectiveCamera(42, 1, 1, 400), hemi = new T.HemisphereLight('#fff', '#aaa', 1.7), sun = new T.DirectionalLight('#fff', 2.5); sun.castShadow = true; sun.shadow.mapSize.setScalar(tel ? 1024 : 2048); sc.add(hemi, sun, sun.target);
+const sc = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 1, 400), hemi = new T.HemisphereLight('#fff', '#aaa', 1.7), sun = new T.DirectionalLight('#fff', 2.5); sun.castShadow = true; sun.shadow.mapSize.setScalar(tel ? 1024 : 2048); sc.add(hemi, sun, sun.target);
 const U = { h: { value: new T.Vector3() }, hs: { value: new T.Vector3() }, hd: { value: 1 }, t: { value: 0 } };
 const mZ = new T.MeshLambertMaterial({ vertexColors: true });
 mZ.onBeforeCompile = s => { s.uniforms.uH = U.h; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>', '#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;uniform vec3 uH;').replace('void main() {', 'void main() {\nif(vW.y>-3.&&distance(vW.xz,uH.xy)<uH.z)discard;'); };
@@ -69,7 +69,7 @@ function yukle(t) {
   for (const t of sh.types) { const m = new T.InstancedMesh(t.geo, mN, Math.max(1, say.get(t) || 0)); m.instanceColor = new T.InstancedBufferAttribute(new Float32Array(m.count * 3), 3); m.instanceMatrix.setUsage(T.DynamicDrawUsage); m.instanceColor.setUsage(T.DynamicDrawUsage); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; t.m = m; inst.push(m); sc.add(m); }
   for (const o of sh.objs) mat(o);
   egri = kurEgri(sh.objs); for (const o of sh.objs) o.w = o.s ** 1.15; topV = sh.objs.reduce((a, o) => a + o.w, 0) * HEDEF;
-  hemi.color.set(pal.sky).lerp(new T.Color('#fff'), .45); hemi.groundColor.set(pal.gnd); hemi.intensity = pal.amb; sun.color.set(pal.sun); sun.intensity = pal.sunI;
+  hemi.color.set(pal.sky).lerp(new T.Color('#fff'), .45); hemi.groundColor.set(pal.gnd); hemi.intensity = pal.amb * .92; sun.color.set(pal.sun); sun.intensity = pal.sunI * .86;
   sc.background = new T.Color(pal.dis); dis.material.color.set(pal.dis); nokta.material.color.set(pal.dis).lerp(new T.Color('#fff'), .5); const B2 = Math.max(sh.bound.r || 0, sh.bound.x || 0) * 3.4; nokta.scale.set(B2, 1, B2); nokta.position.x = nokta.position.z = -B2 / 2;
   const h = HV[sp.hava]; hava.visible = !!h; if (h) { uW.c.value.set(h[0]); uW.c2.value.set(h[1]); uW.v.value.set(...h[2]); uW.s.value = h[3]; uW.e.value = h[4]; }
   document.documentElement.style.setProperty('--t', pal.tema); document.documentElement.style.setProperty('--d', pal.dis); document.querySelector('meta[name=theme-color]').content = pal.dis; document.body.classList.toggle('gece', pal.night > .5);
@@ -114,7 +114,7 @@ function adim(dt) {
       if (R.st === 'final') { if (d2 < (R.f * R.fr) ** 2) { o.st = 2; o.t0 = 0; o.fx = o.x; o.fz = o.z; } }
       else if (oy && d2 < (mr + o.s + 1) ** 2) { const d = Math.sqrt(d2);
         if (o.s <= sig) { if (d < Math.max(r * .45, r - o.s * .5)) { yut(o); hr = 1; } else if (mk > 0 && d < mr) { const c = Math.min(d, (2 + r * 2.4) * (1 - Math.max(0, d - r) / (mk + .01) * .7) * dt); o.x += ox / d * c; o.z += oz / d * c; o.kay = 1; o.cek = 1; hr = 1; } }
-        else if (d < r * .9 + o.s * .5) { o.eg = Math.sin(U.t.value * 34) * .018; o.ex = 0; o.ez = 1; o.sal = 1; hr = 1; } else if (o.sal) { o.eg = 0; o.sal = 0; hr = 1; } }
+        else if (d < r * .9 + o.s * .5) { o.eg = Math.sin(U.t.value * 12) * .01; o.ex = 0; o.ez = 1; o.sal = 1; hr = 1; } else if (o.sal) { o.eg = 0; o.sal = 0; hr = 1; } }
       else if (o.sal) { o.eg = 0; o.sal = 0; hr = 1; }
       if (hr) mat(o);
     } else if (o.st === 1) {
@@ -133,15 +133,17 @@ function adim(dt) {
 }
 
 // ---------- kamera ve kare
-let asp = 1, K = { x: 0, z: 0, w: 40 }; const TA = Math.tan(21 * Math.PI / 180), EG = 57 * Math.PI / 180;
+// Sakin kamera: hedef 'pay' kadar uzaklaşmadan kamera kıpırdamaz, sonra yumuşak yayla izler (mide bulantısına karşı; sarsıntı ve ani zoom ekleme)
+const yay = (K, e, h, pay, w, dt) => { const g = 'h' + e, v = 'v' + e, f = h - (K[g] ??= h); if (Math.abs(f) > pay) K[g] += f - Math.sign(f) * pay; K[v] = (K[v] || 0) + ((K[g] - K[e]) * w * w - 2 * w * (K[v] || 0)) * dt; K[e] += K[v] * dt; };
+let asp = 1, K = { x: 0, z: 0, w: 40 }; const TA = Math.tan(15 * Math.PI / 180), EG = 57 * Math.PI / 180;
 function boyut() { const w = innerWidth, h = innerHeight; asp = w / h; rd.setPixelRatio(dpr); rd.setSize(w, h, false); cam.aspect = asp; cam.updateProjectionMatrix(); }
 addEventListener('resize', boyut);
 const genis = () => { const b = sh.bound, w = (b.r || b.x) * 2; return asp < 1 ? w * .86 : w * .62; };
 function kamera(dt) {
-  let tx, tz, w; if (R.st === 'ev') { const t = U.t.value * .12; tx = Math.sin(t) * 9; tz = Math.cos(t * .8) * 7 + genis() * (asp < 1 ? .2 : .07); w = genis(); } else if (R.st === 'bitti' && R.bt > .5 || R.sonuc) { tx = 0; tz = genis() * (asp < 1 ? .46 : .3); w = genis() * 1.22; } else { tx = R.x + R.vx * .1; tz = R.z + R.vz * .1; w = 11.5 * (R.r / .55) ** .68 * (R.st === 'final' ? 1.5 : 1) * (R.g.turbo ? 1.08 : 1); }
-  const k = 1 - Math.exp(-dt * (R.st === 'oyna' ? (R.kam > .9 ? 9 : 3.2) : 2.1)); R.kam = Math.min(1, R.kam + dt * .7); K.x = lerp(K.x, tx, k); K.z = lerp(K.z, tz, k); K.w = lerp(K.w, w, 1 - Math.exp(-dt * 2.6)); W = K.w;
+  let tx, tz, w; if (R.st === 'ev') { const t = U.t.value * .12; tx = Math.sin(t) * 9; tz = Math.cos(t * .8) * 7 + genis() * (asp < 1 ? .2 : .07); w = genis(); } else if (R.st === 'bitti' && R.bt > .5 || R.sonuc) { tx = 0; tz = genis() * (asp < 1 ? .46 : .3); w = genis() * 1.22; } else { tx = R.x; tz = R.z; w = 14.5 * (R.r / .55) ** .68 * (R.st === 'final' ? 1.3 : 1); }
+  const oy = R.st === 'oyna' || R.st === 'hazir'; R.kam = Math.min(1, R.kam + dt * .5); const py = oy ? W * .06 : 0, yw = oy ? 3 + 3 * R.kam : 1.8; yay(K, 'x', tx, py, yw, dt); yay(K, 'z', tz, py, yw, dt); K.w = lerp(K.w, w, 1 - Math.exp(-dt * (oy && R.kam > .95 ? .8 : 2.2))); W = K.w;
   const d = Math.max(W / (2 * TA * asp), W * 1.2 / (2 * TA)); cam.position.set(K.x, Math.sin(EG) * d, K.z + Math.cos(EG) * d); cam.lookAt(K.x, 0, K.z); cam.near = d * .12; cam.far = d * 3 + 60; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-  const gz = Math.max(W, asp > 1 ? W * 1.2 * asp : 0) * .85, L = sun.shadow.camera, tk = 2 * gz / sun.shadow.mapSize.x, sx = Math.round(K.x / tk) * tk, sz = Math.round(K.z / tk) * tk; const ky = asp < 1 ? 1.35 : 1; L.left = -gz * ky; L.right = gz * ky; L.top = gz * ky * 1.1; L.bottom = -gz * ky * 1.1; L.near = 1; L.far = gz * 6 + 120; L.updateProjectionMatrix(); sun.target.position.set(sx, 0, sz); sun.position.set(sx - gz * .9 - 20, gz * 1.9 + 45, sz + gz * .55 + 12); sun.shadow.bias = -.0006; sun.shadow.normalBias = .02 + gz * .0016;
+  const gz = 1.3 ** Math.ceil(Math.log(Math.max(W, asp > 1 ? W * 1.2 * asp : 0) * .95) / Math.log(1.3)), L = sun.shadow.camera, tk = gz * .12, /* gölge ağı basamaklı kayar, kenarlar kaynamaz */ sx = Math.round(K.x / tk) * tk, sz = Math.round(K.z / tk) * tk; const ky = asp < 1 ? 1.35 : 1; L.left = -gz * ky; L.right = gz * ky; L.top = gz * ky * 1.1; L.bottom = -gz * ky * 1.1; L.near = 1; L.far = gz * 6 + 120; L.updateProjectionMatrix(); sun.target.position.set(sx, 0, sz); sun.position.set(sx - gz * .9 - 20, gz * 1.9 + 45, sz + gz * .55 + 12); sun.shadow.bias = -.0006; sun.shadow.normalBias = .02 + gz * .0016;
   const r = R.rg; hole.position.set(R.x, 0, R.z); const de = r * 2.4 + 1; duv.scale.set(r, de, r); duv.position.y = -de / 2; tab.scale.setScalar(r); tab.position.y = -de; cer.scale.setScalar(r); cer.position.y = .07 + r * .004; uD.p.value = R.p; U.h.value.set(R.x, R.z, r);
   v3.set(R.x, 0, R.z).project(cam); const pw = rd.domElement.width, ph = rd.domElement.height; U.hs.value.set((v3.x + 1) / 2 * pw, (v3.y + 1) / 2 * ph, r * 1.9 / (2 * TA * d) * ph); U.hd.value = R.st === 'oyna' || R.st === 'final' ? v3.set(R.x, 0, R.z).distanceTo(cam.position) - r * .8 : 0;
   uW.o.value.set(K.x, 0, K.z); uW.k.value = Math.max(W, 14); uW.z.value = dpr * (asp < 1 ? 1 : 1.2);
@@ -150,7 +152,7 @@ function doldur() {
   const d = Math.max(W / (2 * TA * asp), W * 1.2 / (2 * TA)), hy = d * TA, hx = hy * asp; const X = hx * 1.55 + 4, zu = hy * 2.1 + 4, za = hy * 1.35 + 8, mn = W * .0032; for (const t of sh.types) t.n = 0;
   for (const o of sh.objs) { if (o.ol || o.s < mn) continue; const x = o.x - K.x, z = o.z - K.z; if (x > X + o.s || x < -X - o.s || z < -zu - o.s || z > za + o.s) continue; const t = o.t, m = t.m, i = t.n++; m.instanceMatrix.array.set(o.m, i * 16); m.instanceColor.array.set(o.c, i * 3); }
   for (const t of sh.types) { const m = t.m; m.count = t.n; m.visible = t.n > 0; if (!t.n) continue; for (const [a, k] of [[m.instanceMatrix, 16], [m.instanceColor, 3]]) { a.clearUpdateRanges(); a.addUpdateRange(0, t.n * k); a.needsUpdate = true; } }
-  guc.forEach(g => g.visible = false); for (const q of R.gg) { const g = guc[['turbo', 'mik', 'dev'].indexOf(q.k)], s = R.rg * .8 + .5; g.visible = q.t > 3 || Math.sin(q.t * 14) > -.3; g.scale.setScalar(s); g.position.set(q.x, (Math.sin(U.t.value * 4) * .15 + .2) * s, q.z); g.rotation.y = U.t.value * 2; }
+  guc.forEach(g => g.visible = false); for (const q of R.gg) { const g = guc[['turbo', 'mik', 'dev'].indexOf(q.k)], s = R.rg * .8 + .5; g.visible = q.t > 3 || Math.sin(q.t * 6) > -.6; g.scale.setScalar(s); g.position.set(q.x, (Math.sin(U.t.value * 4) * .15 + .2) * s, q.z); g.rotation.y = U.t.value * 2; }
 }
 // kasma koruması
 let ort = 16, kad = 0, say = 0; function koru(ms) { ort = lerp(ort, ms, .03); if (++say < 150 || document.hidden) return; if (ort > 24 && kad < 4) { kad++; say = 0; ort = 16; if (kad === 1) dpr = Math.min(dpr, 1.35); if (kad === 2) { sun.shadow.mapSize.setScalar(512); sun.shadow.map?.dispose(); sun.shadow.map = null; } if (kad === 3) dpr = 1; if (kad === 4) { sun.castShadow = false; } boyut(); } }

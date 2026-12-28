@@ -60,7 +60,7 @@ body[data-e=oyun] #oyun{display:block}
 .ups .yok{animation:hyr .3s}.ups .oldu .dl{animation:pat .45s}
 @keyframes hyr{25%{transform:translateX(-5px)}60%{transform:translateX(5px)}}
 @keyframes pat{40%{transform:scale(1.28)}}
-.basla{width:118px;height:118px;border-radius:50%;background:radial-gradient(circle at 50% 62%,#000 40%,#231c33 72%);color:#fff;border:9px solid #fff;font:900 19px Unbounded;letter-spacing:-.03em;box-shadow:0 0 0 6px var(--t);animation:nef 2.4s ease-in-out infinite}
+.basla{width:118px;height:118px;border-radius:50%;background:radial-gradient(circle at 50% 62%,#000 40%,#231c33 72%);color:#fff;border:9px solid #fff;font:900 19px Unbounded;letter-spacing:-.03em;box-shadow:0 0 0 6px var(--t)}
 .basla:active{transform:scale(.94)}
 @keyframes nef{50%{box-shadow:0 0 0 12px var(--t)}}
 .serb{display:none;gap:8px;flex-wrap:wrap;justify-content:center}
@@ -75,7 +75,7 @@ body[data-e=oyun] #oyun{display:block}
 .gst .cu{height:7px;border-radius:9px;background:#ffffff30;margin-top:6px;overflow:hidden}.gst .cu i{display:block;height:100%;background:#fff;border-radius:9px;transform-origin:0 50%}
 .gst.sag{text-align:right}
 #saat{--p:1;width:82px;height:82px;border-radius:50%;display:grid;place-items:center;color:#fff;font:900 27px Unbounded;letter-spacing:-.04em;background:radial-gradient(circle,var(--k) 58%,transparent 59%),conic-gradient(#fff calc(var(--p)*1turn),#0b081066 0)}
-#saat.az{color:#ff6b5e;animation:pat 1s infinite}
+#saat.az{color:#ff8d80}
 .gucl{position:absolute;left:14px;top:calc(108px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:7px;pointer-events:none}
 .gucl span{--p:1;color:#fff;font-weight:700;font-size:13px;border-radius:99px;padding:6px 12px;background:linear-gradient(90deg,var(--t) calc(var(--p)*100%),var(--k) 0)}
 #bit{position:absolute;right:14px;top:calc(108px + env(safe-area-inset-top));width:42px;height:42px;border-radius:50%;background:#0b0810b0;color:#fff;display:grid;place-items:center}#bit svg{width:18px;height:18px}
@@ -133,7 +133,7 @@ body[data-e=oyun] #oyun{display:block}
 <!-- SEO:end -->
 </head>
 <body data-e="ev">
-<canvas id="cv"></canvas>
+<canvas id="cv"></canvas><div aria-hidden="true" style="position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 60%,#10161c3d 100%)"></div>
 <main id="ev" class="ek">
   <div class="ust">
     <div class="kart sehir"><div class="no" id="no"></div><h1 id="ad">Dipsiz</h1><div class="alt" id="alt"></div><div class="cubuk"><i id="ilr" style="transform:scaleX(0)"></i></div><p id="ilt"></p><p id="huy"></p></div>
@@ -169,7 +169,7 @@ body[data-e=oyun] #oyun{display:block}
 </div></div>
 <div id="perde"></div>
 <div id="hgi" onclick="this.classList.add('git')"><div class="dlk"></div><h1 aria-label="Dipsiz"><span style="--i:0">D</span><span style="--i:1">i</span><span style="--i:2">p</span><span style="--i:3">s</span><span style="--i:4">i</span><span style="--i:5">z</span></h1></div>
-<script type="module" src="js/game.js?v=2"></script>
+<script type="module" src="js/game.js?v=3"></script>
 <!-- HAK:start (tools/seo.mjs üretir) -->
 <section id="hg1-hak" data-ad="Dipsiz" hidden style="display:none"><h2>Dipsiz hakkında</h2><div><p>Dipsiz, küçük bir kara delikle başlayıp koca şehri yuttuğun bir oyun. Önce çiçekleri, tavukları, çitleri yutarsın; delik büyüdükçe arabalar, evler ve gökdelenler de sığar. Bir tur 90 saniye sürer.</p><p>Altınla deliğini geliştirir, şehirde bir şey kalmayınca sıradakine geçersin. Kasabadan adaya, şeker diyarından Ay'a on temalı şehir var; ondan sonra her numara yeni bir şehir kurar.</p><h3>Benzer ücretsiz oyunlar</h3><ul><li><a href="https://tassamet47.github.io/kazan-kepce/">Kazan Kepçe: canavar besleme oyunu</a></li><li><a href="https://tassamet47.github.io/kutsal-diyar/">Kutsal Diyar: köy kurma oyunu</a></li><li><a href="https://tassamet47.github.io/kose-donmece/">Köşe Dönmece: zengin olma oyunu</a></li><li><a href="https://tassamet47.github.io/kafa-hizasi/">Kafa Hizası: Valorant aim geliştirme sitesi</a></li><li><a href="https://tassamet47.github.io/kup-kup/">Küp Küp: resmi piksele çevirme</a></li><li><a href="https://tassamet47.github.io/tersten-soyle/">Tersten Söyle: sesi ters çevirme</a></li></ul></div></section>
 <!-- HAK:end -->
