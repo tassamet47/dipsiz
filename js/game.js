@@ -1,8 +1,8 @@
 import * as T from 'three';
-import { tarif, kur, zeminGeo, suru, rng, HUY, KOMBO } from './city.js?v=7';
-import { M, B, TEMA } from './models.js?v=7';
-import { Gorsel, Parcacik, TUR, ortam, parcala, gurultu, koruyucu } from './gorsel.js?v=7';
-import { cal, ses, uyan, sarki, vurus, tempo } from './audio.js?v=7';
+import { tarif, kur, zeminGeo, suru, rng, HUY, KOMBO } from './city.js?v=8';
+import { M, B, TEMA } from './models.js?v=8';
+import { Gorsel, Parcacik, hafifHepsi, ortamIsik, TUR, ortam, parcala, gurultu, koruyucu } from './gorsel.js?v=8';
+import { cal, ses, uyan, sarki, vurus, tempo } from './audio.js?v=8';
 const $ = s => document.querySelector(s), el = id => document.getElementById(id), clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, k) => a + (b - a) * k;
 const KEY = 'dipsiz:v1', SURE = 90, HEDEF = .86, SIG = .92;
 const UPS = [['boy', 'Boy', 'Daha büyük başla'], ['hiz', 'Hız', 'Daha hızlı kay'], ['istah', 'İştah', 'Her lokmada daha çok büyü'], ['mik', 'Mıknatıs', 'Yakındakileri çek'], ['kaz', 'Kazanç', 'Daha çok altın']];
@@ -24,9 +24,9 @@ let dpr = Math.min(devicePixelRatio || 1, tel ? 1.4 : 2); rd.shadowMap.enabled =
 const sc = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 1, 400), hemi = new T.HemisphereLight('#fff', '#aaa', 1.7), sun = new T.DirectionalLight('#fff', 2.5); sun.castShadow = true; sun.shadow.mapSize.setScalar(tel ? 1536 : 2048); sc.add(hemi, sun, sun.target);
 const U = { h: { value: new T.Vector3() }, hs: { value: new T.Vector3() }, hd: { value: 1 }, t: { value: 0 } };
 Object.assign(U, { gece: { value: 0 }, islak: { value: 0 }, tur: { value: 0 }, sinir: { value: new T.Vector3() }, kopuk: { value: 1 } });
-const gor = new Gorsel(rd, tel ? 1 : 3), prt = new Parcacik(tel ? 350 : 1100), nz = { value: gurultu(rd) }; sc.add(prt.m);
+hafifHepsi(); let oR; const gor = new Gorsel(rd, tel ? 1 : 3), prt = new Parcacik(tel ? 350 : 1100), nz = { value: gurultu(rd) }; sc.add(prt.m);
 // zemin: türüne göre dokulu PBR (0 çim/kum/kar, 1 yol, 2 kaldırım, 3 çizgi, 4 su, 5 yan yüz, 6 tahta)
-const mZ = new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 });
+const mZ = tel ? new T.MeshLambertMaterial({ vertexColors: true }) : new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 });
 mZ.onBeforeCompile = s => {
   Object.assign(s.uniforms, { uH: U.h, tN: nz, uT: U.t, uI: U.islak, uK: U.tur });
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 fx;varying vec3 vW;varying float vK;').replace('#include <project_vertex>', '#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;vK=fx.x;');
@@ -83,7 +83,10 @@ if(r>w)discard;float k=smoothstep(w,w-.012,r);if(r>w-.018)c=mix(c,vec3(1.),.35);
 hole.add(duv, tab, cer);
 // dış yüzey + hava
 const dis = new T.Mesh(new T.PlaneGeometry(900, 900), new T.MeshStandardMaterial({ depthWrite: false, roughness: .1, metalness: 0 })); dis.material.onBeforeCompile = s => { Object.assign(s.uniforms, { tN: nz, uT: U.t, uS: U.sinir, uKo: U.kopuk }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vW;').replace('#include <project_vertex>', '#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vW;uniform sampler2D tN;uniform float uT,uKo;uniform vec3 uS;').replace('#include <color_fragment>', `#include <color_fragment>
-vec4 d1=texture2D(tN,vW*.018+vec2(uT*.004,uT*.003)),d2=texture2D(tN,vW*.05-vec2(uT*.006,-uT*.005));float kn=uS.z>.5?length(vW)-uS.x:max(abs(vW.x)-uS.x,abs(vW.y)-uS.y);diffuseColor.rgb*=.68+.4*d1.b+.35*exp(-max(kn,0.)*.09);float kf=kn-2.2+d2.b*2.6+sin(uT*.5+d1.b*9.)*.5;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.95),smoothstep(1.5,.3,abs(kf))*.4*uKo);`).replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(normalize(vec3((d1.x+d2.x-1.)*.35,1.,(d1.y+d2.y-1.)*.35)),0.)).xyz);'); }; dis.renderOrder = -10; dis.rotation.x = -Math.PI / 2; dis.position.y = -6; sc.add(dis);
+vec4 d1=texture2D(tN,vW*.018+vec2(uT*.004,uT*.003)),d2=texture2D(tN,vW*.05-vec2(uT*.006,-uT*.005));float kn=uS.z>.5?length(vW)-uS.x:max(abs(vW.x)-uS.x,abs(vW.y)-uS.y);diffuseColor.rgb*=.68+.4*d1.b+.35*exp(-max(kn,0.)*.09);float kf=kn-2.2+d2.b*2.6+sin(uT*.5+d1.b*9.)*.5;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.95),smoothstep(1.5,.3,abs(kf))*.4*uKo);`).replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(normalize(vec3((d1.x+d2.x-1.)*.35,1.,(d1.y+d2.y-1.)*.35)),0.)).xyz);'); }; 
+// telefonda denizin şehir altında kalan görünmez kısmı hiç çizilmez
+const denizKes = b => { if (!tel) return; const s = new T.Shape([[-450, -450], [450, -450], [450, 450], [-450, 450]].map(p => new T.Vector2(...p))), h = new T.Path(), r = b.r * .93; if (b.r) h.absarc(0, 0, r, 0, Math.PI * 2); else { const x = b.x * .93, z = b.z * .93; h.moveTo(-x, -z); h.lineTo(-x, z); h.lineTo(x, z); h.lineTo(x, -z); h.closePath(); } s.holes.push(h); dis.geometry.dispose(); dis.geometry = new T.ShapeGeometry(s, 24); };
+dis.renderOrder = -10; dis.rotation.x = -Math.PI / 2; dis.position.y = -6; sc.add(dis);
 const pt = (n, s) => { const g = new T.BufferGeometry(), a = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) a[i] = Math.random(); g.setAttribute('position', new T.BufferAttribute(a, 3)); return new T.Points(g, s); };
 const uW = { t: U.t, c: { value: new T.Color() }, c2: { value: new T.Color() }, o: { value: new T.Vector3() }, k: { value: 10 }, v: { value: new T.Vector3() }, s: { value: 1 }, e: { value: 0 }, z: { value: 1 } };
 const hava = pt(240, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: uW, vertexShader: 'uniform vec3 o,v;uniform float k,t,s,z;varying float r;varying float bl;void main(){r=fract(position.x*91.7);vec3 b=vec3(1.7,1.,1.9);vec3 q=position+v*t*(.7+.6*r)/b;q.x+=sin(t*(.6+r)+r*40.)*.02;q=fract(q-o/(k*b))-.5;vec3 w=q*k*b+o;w.y=(q.y+.5)*k*.9;bl=.5+.5*sin(t*3.+r*60.);vec4 m=viewMatrix*vec4(w,1.);gl_Position=projectionMatrix*m;gl_PointSize=s*z*(.6+.8*r);}', fragmentShader: 'uniform vec3 c,c2;uniform float e;varying float r;varying float bl;void main(){vec2 q=gl_PointCoord-.5;if(e>2.5&&r<.62)discard;float d=e>2.5?abs(q.x+q.y*.7)*1.9+abs(q.y)*.9:e>1.5?abs(q.x)*8.:length(q);if(d>.5)discard;gl_FragColor=vec4(mix(c,c2,step(.5,r)),e>.5&&e<1.5?bl:e>1.5&&e<2.5?.4:.85);\n#include <colorspace_fragment>\n}' })); hava.frustumCulled = false; sc.add(hava);
@@ -109,7 +112,7 @@ function yukle(t) {
   for (const o of sh.objs) mat(o); isikli = pal.night > .3 ? sh.objs.filter(o => ISIK[o.t.ad] || o.mv?.t === 'a') : [];
   egri = kurEgri(sh.objs); for (const o of sh.objs) o.w = o.s ** 1.15; topV = sh.objs.reduce((a, o) => a + o.w, 0) * HEDEF;
   isikKur(); otKur(); for (const t of sh.types) { kuyruk.push(() => t.yk = t.yakin()); if (YIKIL.has(t.ad)) kuyruk.push(() => parcaKur(t)); }
-  dis.material.color.set(pal.dis); U.sinir.value.set(sh.bound.r || sh.bound.x, sh.bound.r || sh.bound.z, sh.bound.r ? 1 : 0); nokta.material.color.set(pal.dis).lerp(new T.Color('#fff'), .5); const B2 = Math.max(sh.bound.r || 0, sh.bound.x || 0) * 3.4; nokta.scale.set(B2, 1, B2); nokta.position.x = nokta.position.z = -B2 / 2;
+  dis.material.color.set(pal.dis); denizKes(sh.bound); U.sinir.value.set(sh.bound.r || sh.bound.x, sh.bound.r || sh.bound.z, sh.bound.r ? 1 : 0); nokta.material.color.set(pal.dis).lerp(new T.Color('#fff'), .5); const B2 = Math.max(sh.bound.r || 0, sh.bound.x || 0) * 3.4; nokta.scale.set(B2, 1, B2); nokta.position.x = nokta.position.z = -B2 / 2;
   const h = HV[sp.hava]; hava.visible = !!h; if (h) { uW.c.value.set(h[0]); uW.c2.value.set(h[1]); uW.v.value.set(...h[2]); uW.s.value = h[3]; uW.e.value = h[4]; }
   document.documentElement.style.setProperty('--t', pal.tema); document.documentElement.style.setProperty('--d', pal.dis); document.querySelector('meta[name=theme-color]').content = pal.dis; document.body.classList.toggle('gece', pal.night > .5);
   sarki(rng(sp.seed + 5), pal.night > .5); sifirla();
@@ -119,7 +122,7 @@ const YIKIL = new Set(Object.values(TEMA).flatMap(t => [...t.ev, ...t.bu, ...t.o
 function isikKur() {
   const ge = pal.night, c = x => new T.Color(x), w = c('#fff'), hs = {}, z = c(pal.zemin).getHSL(hs), P = sp.parca; U.gece.value = ge; U.kopuk.value = ge < .3 && z.l > .3 && P.sokak !== 'col' ? 1 : 0; U.islak.value = sp.hava === 'yagmur' ? 1 : ge > .7 && P.sokak === 'neon' ? .7 : 0;
   U.tur.value = P.sokak === 'neon' || P.sokak === 'uzay' && ge < .4 && hs.s < .1 ? 4 : z.s > .2 && z.h > .19 && z.h < .47 ? 0 : z.l > .8 && z.h > .5 && z.h < .68 ? 2 : P.sokak === 'seker' ? 3 : 1;
-  env?.dispose(); env = ortam(rd, { ust: c(pal.sky).lerp(c(ge > .5 ? '#1b2350' : '#5aa5ee'), .45).multiplyScalar(ge > .5 ? .55 : .8), ufuk: c(pal.sky).lerp(w, ge > .5 ? .06 : .5).multiplyScalar(ge > .5 ? .9 : 1.05), yer: c(pal.gnd).lerp(c(pal.zemin), .5).multiplyScalar(.5), gun: pal.sun, yon: GY, gunG: ge > .5 ? 6 : 16, bulut: ge > .5 ? .12 : .4 }); sc.environment = env.texture; sc.environmentIntensity = ge > .5 ? 1.25 : .5;
+  env?.dispose(); env = ortam(rd, oR = { ust: c(pal.sky).lerp(c(ge > .5 ? '#1b2350' : '#5aa5ee'), .45).multiplyScalar(ge > .5 ? .55 : .8), ufuk: c(pal.sky).lerp(w, ge > .5 ? .06 : .5).multiplyScalar(ge > .5 ? .9 : 1.05), yer: c(pal.gnd).lerp(c(pal.zemin), .5).multiplyScalar(.5), gun: pal.sun, yon: GY, gunG: ge > .5 ? 6 : 16, bulut: ge > .5 ? .12 : .4 }); sc.environment = env.texture; sc.environmentIntensity = ge > .5 ? 1.25 : .5; ortamIsik(sc, oR, sc.environmentIntensity);
   hemi.color.set(pal.sky).lerp(w, .4); hemi.groundColor.set(pal.gnd); hemi.intensity = pal.amb * (ge > .5 ? .42 : .1); sun.color.set(pal.sun); sun.intensity = pal.sunI * (ge > .5 ? .8 : 1.3);
   Object.assign(gor.a, { bloom: ge > .5 ? 1.05 : .5, esik: ge > .5 ? .95 : 1.25, poz: ge > .5 ? 1.12 : .86, doy: ge > .5 ? 1.1 : 1.03, kon: ge > .5 ? .16 : .3, kar: .2, sis: c(pal.sky).lerp(c(pal.dis), ge > .5 ? .5 : .15).multiplyScalar(ge > .5 ? .8 : .95), gun: c(pal.sun).multiplyScalar(ge > .5 ? .35 : .8), vol: .75, dip: c(ge > .5 ? '#241a5c' : '#16305c'), dipK: .22, tepe: c('#ffb45c'), tepeK: ge > .5 ? .02 : .07, dY: -6 }); prt.u.gun.value.copy(sun.color).multiplyScalar(ge > .5 ? .55 : 1); uD.yr.value.set(pal.yan).lerp(c(pal.zemin), .25);
 }
@@ -224,7 +227,7 @@ function doldur() {
   guc.forEach(g => g.visible = false); for (const q of R.gg) { const g = guc[['turbo', 'mik', 'dev'].indexOf(q.k)], s = R.rg * .8 + .5; g.visible = q.t > 3 || Math.sin(q.t * 6) > -.6; g.scale.setScalar(s); g.position.set(q.x, (Math.sin(U.t.value * 4) * .15 + .2) * s, q.z); g.rotation.y = U.t.value * 2; }
 }
 // kasma koruması
-const koru = koruyucu([() => { gor.seviye(Math.min(gor.kal, 2)); dpr = Math.min(dpr, 1.5); boyut(); }, () => { dpr = Math.min(dpr, 1.2); boyut(); if (ot) ot.count = ot.count >> 1; }, () => { gor.seviye(1); boyut(); }, () => { sun.shadow.mapSize.setScalar(512); sun.shadow.map?.dispose(); sun.shadow.map = null; dpr = 1; boyut(); }, () => { gor.seviye(0); boyut(); sun.castShadow = false; }]);
+const koru = koruyucu(tel ? [() => { dpr = Math.min(dpr, 1.15); boyut(); if (ot) ot.count = ot.count >> 1; }, () => { sun.shadow.mapSize.setScalar(1024); sun.shadow.map?.dispose(); sun.shadow.map = null; dpr = Math.min(dpr, 1); boyut(); }, () => { gor.seviye(0); dpr = Math.min(dpr, 1); boyut(); }, () => { dpr = Math.min(dpr, .85); boyut(); sun.castShadow = false; }] : [() => { gor.seviye(Math.min(gor.kal, 2)); dpr = Math.min(dpr, 1.5); boyut(); }, () => { dpr = Math.min(dpr, 1.2); boyut(); if (ot) ot.count = ot.count >> 1; }, () => { gor.seviye(1); boyut(); }, () => { sun.shadow.mapSize.setScalar(512); sun.shadow.map?.dispose(); sun.shadow.map = null; dpr = 1; boyut(); }, () => { gor.seviye(0); boyut(); sun.castShadow = false; }], 24, tel ? 'dipsiz' : '');
 let son = 0, dur = false;
 function kare(t) {
   requestAnimationFrame(kare); const ms = t - son; son = t; if (dur || document.hidden) return; const dt = Math.min(.05, ms / 1000); koru(ms); if (kuyruk.length) kuyruk.shift()();
