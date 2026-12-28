@@ -1,7 +1,7 @@
 import * as T from 'three';
-import { tarif, kur, zeminGeo, suru, rng, HUY, KOMBO } from './city.js?v=2';
-import { M, B, TEMA } from './models.js?v=2';
-import { Gorsel, Parcacik, TUR, ortam, parcala, gurultu, koruyucu } from './gorsel.js?v=1';
+import { tarif, kur, zeminGeo, suru, rng, HUY, KOMBO } from './city.js?v=3';
+import { M, B, TEMA } from './models.js?v=3';
+import { Gorsel, Parcacik, TUR, ortam, parcala, gurultu, koruyucu } from './gorsel.js?v=2';
 import { cal, ses, uyan, sarki, vurus, tempo } from './audio.js?v=1';
 const $ = s => document.querySelector(s), el = id => document.getElementById(id), clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, k) => a + (b - a) * k;
 const KEY = 'dipsiz:v1', SURE = 90, HEDEF = .86, SIG = .92;

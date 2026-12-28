@@ -5,23 +5,28 @@ const VS = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);
 const ORTAK = `precision highp float;varying vec2 u;uniform highp sampler2D tD;uniform mat4 iP,iV;uniform vec2 px;
 vec3 gor(vec2 q,float d){vec4 p=iP*vec4(q*2.-1.,d*2.-1.,1.);return p.xyz/p.w;}
 float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}`;
-const AO = n => ORTAK + `uniform mat4 P;uniform float rad,guc;uniform highp sampler2D tG;uniform mat4 mG;uniform float vol,H;uniform vec3 cp;
+const AO = n => ORTAK + `uniform mat4 P;uniform float rad,guc;uniform highp sampler2D tG;uniform mat4 mG;uniform float vol,H,mx;uniform vec3 cp;
+vec2 otur(vec2 q){return (floor(q/px-.01)+.5)*px;}
 float dep(vec4 v){return dot(v,vec4(255./256.,255./65536.,255./16777216.,1./16777216.));}
-void main(){float d=textureLod(tD,u,0.).x;if(d>=.99999){gl_FragColor=vec4(1.);return;}vec3 p=gor(u,d);
-vec2 ex=vec2(px.x,0.),ey=vec2(0.,px.y);vec3 l=gor(u-ex,textureLod(tD,u-ex,0.).x),r=gor(u+ex,textureLod(tD,u+ex,0.).x),b=gor(u-ey,textureLod(tD,u-ey,0.).x),t=gor(u+ey,textureLod(tD,u+ey,0.).x);
+void main(){vec2 u0=otur(u);float d=textureLod(tD,u0,0.).x;if(d<.0021){gl_FragColor=vec4(1.);return;}bool sk=d>=.99999;
+#ifndef HACIM
+if(sk){gl_FragColor=vec4(1.);return;}
+#endif
+vec3 p=gor(u0,min(d,.9999));
+vec2 ex=vec2(px.x,0.),ey=vec2(0.,px.y);vec3 l=gor(u0-ex,textureLod(tD,u0-ex,0.).x),r=gor(u0+ex,textureLod(tD,u0+ex,0.).x),b=gor(u0-ey,textureLod(tD,u0-ey,0.).x),t=gor(u0+ey,textureLod(tD,u0+ey,0.).x);
 vec3 dx=abs(l.z-p.z)<abs(r.z-p.z)?p-l:r-p,dy=abs(b.z-p.z)<abs(t.z-p.z)?p-b:t-p;vec3 n=normalize(cross(dx,dy));
 float g=ign(gl_FragCoord.xy),a0=g*6.2832,o=0.;float sr=rad*P[1][1]*.5/-p.z;sr=clamp(sr,px.y*3.,.16);
-for(int i=0;i<${n};i++){float f=(float(i)+.5)/${n}.,a=a0+float(i)*2.39996;vec2 q=u+vec2(cos(a)*px.x/px.y,sin(a))*sr*sqrt(f);vec3 v=gor(q,textureLod(tD,q,0.).x)-p;float m=dot(v,v);o+=max(0.,dot(v,n)-.02*rad-.0012*-p.z)/(m/rad+.06*rad)*smoothstep(rad*rad*3.,0.,m);}
+for(int i=0;i<${n};i++){float f=(float(i)+.5)/${n}.,a=a0+float(i)*2.39996;vec2 q=u0+vec2(cos(a)*px.x/px.y,sin(a))*sr*sqrt(f);if(q.x<0.||q.x>1.||q.y<0.||q.y>1.)continue;q=otur(q);float dq=textureLod(tD,q,0.).x;if(dq<.0021)continue;vec3 v=gor(q,dq)-p;float m=dot(v,v);o+=max(0.,dot(v,n)-.02*rad-.0012*-p.z)/(m/rad+.06*rad)*smoothstep(rad*rad*3.,0.,m);}
 float ao=clamp(1.-o*guc*1.5/${n}.,0.,1.);
-float is=1.;
+if(sk)ao=1.;float is=1.;
 #ifdef HACIM
-vec3 w=(iV*vec4(p,1.)).xyz,dir=w-cp;float t0=clamp((H-cp.y)/min(dir.y,-1e-4),0.,1.);vec3 a1=cp+dir*t0,st=(w-a1)/10.;vec3 q=a1+st*g;is=0.;float ag=0.;
+vec3 w=(iV*vec4(p,1.)).xyz,dir=w-cp;if(mx>0.){float l=length(dir);w=cp+dir*min(1.,mx/l);dir=w-cp;}float t0=clamp((H-cp.y)/min(dir.y,-1e-4),0.,1.);vec3 a1=cp+dir*t0,st=(w-a1)/10.;vec3 q=a1+st*g;is=0.;float ag=0.;
 for(int i=0;i<10;i++){vec4 c=mG*vec4(q,1.);float k=exp(-max(q.y,0.)*2./H)+.15;ag+=k;is+=k*(c.x<0.||c.x>1.||c.y<0.||c.y>1.?1.:step(c.z-.002,dep(textureLod(tG,c.xy,0.))));q+=st;}is/=ag;
 #endif
 gl_FragColor=vec4(ao,is,0.,1.);}`;
 const BULAN = `precision highp float;varying vec2 u;uniform sampler2D tA;uniform highp sampler2D tD;uniform vec2 px;uniform float yk;
 float z(float d){return 1./(1.0001-d);}
-void main(){float d0=z(textureLod(tD,u,0.).x);vec2 s=vec2(0.);float w=0.;for(int i=-2;i<2;i++)for(int j=-2;j<2;j++){vec2 q=u+(vec2(float(i),float(j))+.5)*px;float k=1./(.02+abs(z(textureLod(tD,q,0.).x)/d0-1.)*yk);s+=textureLod(tA,q,0.).xy*k;w+=k;}gl_FragColor=vec4(s/w,0.,1.);}`;
+void main(){float d0=z(textureLod(tD,u-px*.25,0.).x);vec2 s=vec2(0.);float w=0.;for(int i=-2;i<2;i++)for(int j=-2;j<2;j++){vec2 q=u+(vec2(float(i),float(j))+.5)*px;float k=1./(.02+abs(z(textureLod(tD,q-px*.25,0.).x)/d0-1.)*yk);s+=textureLod(tA,q,0.).xy*k;w+=k;}gl_FragColor=vec4(s/w,0.,1.);}`;
 const INDIR = `precision highp float;varying vec2 u;uniform sampler2D tA;uniform vec2 px;uniform float es;
 void main(){vec3 c=texture2D(tA,u).rgb*4.;c+=texture2D(tA,u+px*vec2(1.,1.)).rgb+texture2D(tA,u+px*vec2(-1.,1.)).rgb+texture2D(tA,u+px*vec2(1.,-1.)).rgb+texture2D(tA,u-px).rgb;c/=8.;
 if(es>0.){c=min(c,vec3(24.));float l=max(c.r,max(c.g,c.b)),k=clamp(l-es+.35,0.,.7);k=k*k/1.4;c*=max(k,l-es)/max(l,1e-4);}gl_FragColor=vec4(c,1.);}`;
@@ -36,7 +41,7 @@ vec2 a=texture2D(tA,u).xy;
 vec2 a=vec2(1.);
 #endif
 float ao=mix(1.,a.x,aoK);c*=mix(vec3(ao),vec3(1.),.35*(1.-ao)*clamp(c,0.,1.));
-if(yog>0.){float d=texture2D(tD,u).x;vec3 w=(iV*vec4(gor(u,min(d,.99995)),1.)).xyz;if(d>.99999&&dY<0.){vec3 e=w-cp;w=cp+e*((dY-cp.y)/min(e.y,-1e-3));}float L=distance(w,cp),y0=clamp(w.y,0.,H*8.),y1=max(cp.y,y0+.01);float S=yog*H*(exp(-y0/H)-exp(-y1/H))/(y1-y0)*L+uz*max(0.,L-cp.y*1.25);if(w.y<-.05&&d<.99999)S*=.25;float T=exp(-S);c=c*T+(sisC*mix(1.,.55+.45*a.y,volK)+gunC*a.y*volK)*(1.-T);}
+float d=texture2D(tD,u).x;if(yog>0.&&d>.0021){vec3 w=(iV*vec4(gor(u,min(d,.99995)),1.)).xyz;if(d>.99999&&dY<0.){vec3 e=w-cp;w=cp+e*((dY-cp.y)/min(e.y,-1e-3));}float L=distance(w,cp),y0=clamp(w.y,0.,H*8.),y1=max(cp.y,y0+.01);float S=yog*H*(exp(-y0/H)-exp(-y1/H))/(y1-y0)*L+uz*max(0.,L-cp.y*1.25);if(w.y<-.05&&d<.99999)S*=.25;float T=exp(-S);c=c*T+(sisC*mix(1.,.55+.45*a.y,volK)+gunC*a.y*volK)*(1.-T);}
 c+=texture2D(tB,u).rgb*bl;c*=poz;c=notr(max(c,0.));
 float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,doy);c=mix(c,c*c*(3.-2.*c),kon);l=clamp(l,0.,1.);c+=dipC*(1.-l)*(1.-l)*l*4.+tepeC*l*l*.5;
 vec2 q=u-.5;c*=1.-kar*smoothstep(.18,.75,dot(q,q)*1.6);
@@ -46,11 +51,11 @@ export class Gorsel {
   // kal: 3 hepsi, 2 hacimsiz + az örnek, 1 yalnız bloom + renk, 0 doğrudan çizim
   constructor(rd, kal = 3) {
     this.rd = rd; const gl = rd.getContext(); if (!rd.extensions.has('EXT_color_buffer_float') && !rd.extensions.has('EXT_color_buffer_half_float')) kal = 0; gl.getExtension('OES_texture_float_linear');
-    this.kal = kal; this.a = { ao: .85, aoR: 1, bloom: .5, esik: 1, poz: 1, doy: 1.06, kon: .12, kar: .22, sis: '#dfeaff', gun: '#ffe6bd', yog: 0, uz: 0, dY: 0, H: 4, vol: .6, dip: '#0a0f1c', tepe: '#0a0703', dipK: .25, tepeK: .2 };
+    this.kal = kal; this.a = { ao: .85, aoR: 1, bloom: .5, esik: 1, poz: 1, doy: 1.06, kon: .12, kar: .22, sis: '#dfeaff', gun: '#ffe6bd', yog: 0, uz: 0, dY: 0, mx: 0, H: 4, vol: .6, dip: '#0a0f1c', tepe: '#0a0703', dipK: .25, tepeK: .2 };
     this.sc = new T.Scene(); this.cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.q = new T.Mesh(new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)).setAttribute('uv', new T.BufferAttribute(new Float32Array([0, 0, 2, 0, 0, 2]), 2))); this.q.frustumCulled = false; this.sc.add(this.q);
     const m = (f, u, d) => new T.ShaderMaterial({ vertexShader: VS, fragmentShader: f, uniforms: u, defines: d || {}, depthTest: false, depthWrite: false, blending: T.NoBlending, toneMapped: false }), v = x => ({ value: x ?? null });
     this.iV = new T.Matrix4(); const o = { tD: v(), iP: v(), iV: v(this.iV), px: v(new T.Vector2()), cp: v(new T.Vector3()) };
-    const aou = () => ({ ...o, px: v(new T.Vector2()), P: v(), rad: v(1), guc: v(1), tG: v(), mG: v(new T.Matrix4()), vol: v(0), H: v(4) });
+    const aou = () => ({ ...o, px: v(new T.Vector2()), P: v(), rad: v(1), guc: v(1), tG: v(), mG: v(new T.Matrix4()), vol: v(0), H: v(4), mx: v(0) });
     this.mA = [m(AO(8), aou()), m(AO(12), aou(), { HACIM: 1 }), m(AO(12), aou())]; this.mBl = m(BULAN, { tA: v(), tD: o.tD, px: v(new T.Vector2()), yk: v(12) }); this.mI = m(INDIR, { tA: v(), px: v(new T.Vector2()), es: v(0) }); this.mC = m(CIKAR, { tA: v(), tB: v(), px: v(new T.Vector2()), yay: v(.8) });
     const su = { ...o, tR: v(), tA: v(), tB: v(), sisC: v(new T.Color()), gunC: v(new T.Color()), tepeC: v(new T.Color()), dipC: v(new T.Color()), bl: v(0), aoK: v(1), yog: v(0), H: v(4), poz: v(1), doy: v(1), kon: v(0), kar: v(0), uz: v(0), volK: v(0), dY: v(0) };
     this.mS = [m(SON, su), m(SON, su, { AOV: 1 })]; this.o = o; this.w = 0;
@@ -59,16 +64,16 @@ export class Gorsel {
   sil() { for (const r of [this.R, this.A, this.A2, ...(this.M || []), ...(this.N || [])]) { r?.depthTexture?.dispose(); r?.dispose(); } this.R = null; }
   boyut(w, h) { // gerçek piksel
     this.w = w = Math.max(2, w | 0); this.h = h = Math.max(2, h | 0); this.sil(); if (!this.kal) return; const HF = { type: T.HalfFloatType, depthBuffer: false };
-    const d = new T.DepthTexture(w, h, T.UnsignedIntType); this.R = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, samples: this.kal > 1 ? 4 : 2, depthTexture: d });
+    const d = new T.DepthTexture(w, h, T.UnsignedIntType); d.minFilter = d.magFilter = T.NearestFilter; this.R = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, samples: this.kal > 1 ? 4 : 2, depthTexture: d });
     const a = Math.ceil(w / 2), b = Math.ceil(h / 2), G = { type: T.UnsignedByteType, depthBuffer: false }; if (this.kal > 1) { this.A = new T.WebGLRenderTarget(a, b, G); this.A2 = new T.WebGLRenderTarget(a, b, G); }
     this.M = []; this.N = []; let x = a, y = b; for (let i = 0; i < 6 && Math.min(x, y) > 6; i++) { this.M.push(new T.WebGLRenderTarget(x, y, HF)); if (i) this.N.push(new T.WebGLRenderTarget(this.M[i - 1].width, this.M[i - 1].height, HF)); x = Math.ceil(x / 2); y = Math.ceil(y / 2); }
   }
   p(m, t) { this.q.material = m; this.rd.setRenderTarget(t || null); this.rd.render(this.sc, this.cam); }
-  ciz(sc, cam, sun) {
-    const rd = this.rd, a = this.a; if (!this.kal || !this.R) { rd.toneMapping = T.NeutralToneMapping; rd.toneMappingExposure = a.poz; rd.setRenderTarget(null); rd.render(sc, cam); return; }
-    rd.toneMapping = T.NoToneMapping; rd.setRenderTarget(this.R); rd.render(sc, cam); this.cizim = rd.info.render.triangles; const as = rd.shadowMap.autoUpdate; rd.shadowMap.autoUpdate = false;
+  ciz(sc, cam, sun, ust) { // ust: {sc, cam} elde tutulan silah gibi en öndeki sahne
+    const rd = this.rd, a = this.a; if (!this.kal || !this.R) { rd.toneMapping = T.NeutralToneMapping; rd.toneMappingExposure = a.poz; rd.setRenderTarget(null); if (!rd.autoClear) rd.clear(); rd.render(sc, cam); if (ust) { rd.clearDepth(); rd.render(ust.sc, ust.cam); } return; }
+    rd.toneMapping = T.NoToneMapping; rd.setRenderTarget(this.R); const oc = rd.autoClear; if (!oc) rd.clear(); rd.render(sc, cam); if (ust) { const gl = rd.getContext(); rd.autoClear = false; gl.depthRange(0, .002); rd.render(ust.sc, ust.cam); gl.depthRange(0, 1); rd.autoClear = oc; } this.cizim = rd.info.render.triangles; const as = rd.shadowMap.autoUpdate; rd.shadowMap.autoUpdate = false;
     const o = this.o; o.tD.value = this.R.depthTexture; o.iP.value = cam.projectionMatrixInverse; this.iV.copy(cam.matrixWorld); o.cp.value.setFromMatrixPosition(cam.matrixWorld); let hac = 0;
-    if (this.kal > 1) { const g = sun?.castShadow && sun.shadow.map; hac = this.kal > 2 && g && a.yog > 0 ? 1 : 0; const m = this.mA[this.kal > 2 ? hac ? 1 : 2 : 0], u = m.uniforms; u.P.value = cam.projectionMatrix; u.rad.value = a.aoR; u.guc.value = 1; u.px.value.set(1 / this.w, 1 / this.h); u.H.value = a.H; if (hac) { u.tG.value = g.texture; u.mG.value.copy(sun.shadow.matrix); } this.p(m, this.A); const b = this.mBl.uniforms; b.tA.value = this.A.texture; b.px.value.set(1 / this.A.width, 1 / this.A.height); this.p(this.mBl, this.A2); }
+    if (this.kal > 1) { const g = sun?.castShadow && sun.shadow.map; hac = this.kal > 2 && g && a.yog > 0 ? 1 : 0; const m = this.mA[this.kal > 2 ? hac ? 1 : 2 : 0], u = m.uniforms; u.P.value = cam.projectionMatrix; u.rad.value = a.aoR; u.guc.value = 1; u.px.value.set(1 / this.w, 1 / this.h); u.H.value = a.H; u.mx.value = a.mx; if (hac) { u.tG.value = g.texture; u.mG.value.copy(sun.shadow.matrix); } this.p(m, this.A); const b = this.mBl.uniforms; b.tA.value = this.A.texture; b.px.value.set(1 / this.A.width, 1 / this.A.height); this.p(this.mBl, this.A2); }
     const I = this.mI.uniforms, C = this.mC.uniforms, n = this.M.length; for (let i = 0; i < n; i++) { const s = i ? this.M[i - 1] : this.R; I.tA.value = s.texture; I.px.value.set(1 / s.width, 1 / s.height); I.es.value = i ? 0 : a.esik; this.p(this.mI, this.M[i]); }
     let s = this.M[n - 1]; for (let i = n - 2; i >= 0; i--) { C.tA.value = s.texture; C.tB.value = this.M[i].texture; C.px.value.set(1 / s.width, 1 / s.height); this.p(this.mC, this.N[i]); s = this.N[i]; }
     const m = this.mS[this.kal > 1 ? 1 : 0], u = m.uniforms; u.tR.value = this.R.texture; u.tA.value = this.A2?.texture; u.tB.value = s.texture; u.bl.value = a.bloom * .35; u.aoK.value = a.ao; u.yog.value = a.yog; u.uz.value = a.uz; u.dY.value = a.dY; u.H.value = a.H; u.poz.value = a.poz; u.doy.value = a.doy; u.kon.value = a.kon; u.kar.value = a.kar; u.volK.value = hac ? a.vol : 0; u.sisC.value.set(a.sis); u.gunC.value.set(a.gun).multiplyScalar(.5); u.dipC.value.set(a.dip).multiplyScalar(a.dipK); u.tepeC.value.set(a.tepe).multiplyScalar(a.tepeK);
