@@ -1,8 +1,8 @@
 import * as T from 'three';
-import { tarif, kur, zeminGeo, suru, rng, HUY, KOMBO } from './city.js?v=3';
-import { M, B, TEMA } from './models.js?v=3';
-import { Gorsel, Parcacik, TUR, ortam, parcala, gurultu, koruyucu } from './gorsel.js?v=2';
-import { cal, ses, uyan, sarki, vurus, tempo } from './audio.js?v=1';
+import { tarif, kur, zeminGeo, suru, rng, HUY, KOMBO } from './city.js?v=7';
+import { M, B, TEMA } from './models.js?v=7';
+import { Gorsel, Parcacik, TUR, ortam, parcala, gurultu, koruyucu } from './gorsel.js?v=7';
+import { cal, ses, uyan, sarki, vurus, tempo } from './audio.js?v=7';
 const $ = s => document.querySelector(s), el = id => document.getElementById(id), clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, k) => a + (b - a) * k;
 const KEY = 'dipsiz:v1', SURE = 90, HEDEF = .86, SIG = .92;
 const UPS = [['boy', 'Boy', 'Daha büyük başla'], ['hiz', 'Hız', 'Daha hızlı kay'], ['istah', 'İştah', 'Her lokmada daha çok büyü'], ['mik', 'Mıknatıs', 'Yakındakileri çek'], ['kaz', 'Kazanç', 'Daha çok altın']];
@@ -20,11 +20,11 @@ const fiyat = n => Math.round(D.fiyat * D.artis ** n / 5) * 5;
 
 // ---------- çizim düzeni
 const tel = matchMedia('(pointer:coarse)').matches, rd = new T.WebGLRenderer({ canvas: el('cv'), antialias: false, powerPreference: 'high-performance' });
-let dpr = Math.min(devicePixelRatio || 1, tel ? 1.75 : 2); rd.shadowMap.enabled = true; rd.shadowMap.type = tel ? T.PCFShadowMap : T.PCFSoftShadowMap;
+let dpr = Math.min(devicePixelRatio || 1, tel ? 1.4 : 2); rd.shadowMap.enabled = true; rd.shadowMap.type = tel ? T.PCFShadowMap : T.PCFSoftShadowMap;
 const sc = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 1, 400), hemi = new T.HemisphereLight('#fff', '#aaa', 1.7), sun = new T.DirectionalLight('#fff', 2.5); sun.castShadow = true; sun.shadow.mapSize.setScalar(tel ? 1536 : 2048); sc.add(hemi, sun, sun.target);
 const U = { h: { value: new T.Vector3() }, hs: { value: new T.Vector3() }, hd: { value: 1 }, t: { value: 0 } };
 Object.assign(U, { gece: { value: 0 }, islak: { value: 0 }, tur: { value: 0 }, sinir: { value: new T.Vector3() }, kopuk: { value: 1 } });
-const gor = new Gorsel(rd, tel ? 2 : 3), prt = new Parcacik(tel ? 500 : 1100), nz = { value: gurultu(rd) }; sc.add(prt.m);
+const gor = new Gorsel(rd, tel ? 1 : 3), prt = new Parcacik(tel ? 350 : 1100), nz = { value: gurultu(rd) }; sc.add(prt.m);
 // zemin: türüne göre dokulu PBR (0 çim/kum/kar, 1 yol, 2 kaldırım, 3 çizgi, 4 su, 5 yan yüz, 6 tahta)
 const mZ = new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 });
 mZ.onBeforeCompile = s => {
