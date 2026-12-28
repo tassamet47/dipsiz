@@ -83,7 +83,7 @@ body[data-e=oyun] #oyun{display:block}
 #ipu b{display:inline-block;background:#fff;border-radius:99px;padding:13px 22px;font-size:17px;font-weight:700}
 #ipu i{display:block;width:44px;height:44px;margin:0 auto 12px;border-radius:50%;background:#fff;border:9px solid var(--k);animation:kay 1.8s ease-in-out infinite}
 @keyframes kay{0%,100%{transform:translateX(-52px)}50%{transform:translateX(52px)}}
-#kol{position:fixed;left:-50px;top:-50px;width:100px;height:100px;border-radius:50%;border:3px solid #ffffff90;background:#0b081030;opacity:0;pointer-events:none;transition:opacity .15s;display:grid;place-items:center}#kol.on{opacity:1}#kol i{width:42px;height:42px;border-radius:50%;background:#fff}
+#kol{position:fixed;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));width:116px;height:116px;margin-left:-58px;border-radius:50%;border:3px solid #ffffff90;background:#0b081030;opacity:.6;pointer-events:none;transition:opacity .15s;display:none;place-items:center}#kol.on{opacity:1}#kol i{width:50px;height:50px;border-radius:50%;background:#fff}@media (pointer:coarse){#kol{display:grid}#ipu{bottom:calc(176px + env(safe-area-inset-bottom))}#ipu i{display:none}#ipu:not([hidden])~#kol:not(.on) i{animation:kolk 1.8s ease-in-out infinite}}@keyframes kolk{0%,100%{transform:translateX(-26px)}50%{transform:translateX(26px)}}
 #yzl{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .yz{position:absolute;font:900 19px Unbounded;letter-spacing:-.03em;color:#fff;-webkit-text-stroke:5px var(--k);paint-order:stroke fill;white-space:nowrap;animation:uc .9s ease-out forwards}.yz.al{color:#ffd23f}
 @keyframes uc{0%{transform:translate(-50%,0) scale(.5)}20%{transform:translate(-50%,-14px) scale(1.12)}100%{transform:translate(-50%,-64px);opacity:0}}
@@ -169,7 +169,7 @@ body[data-e=oyun] #oyun{display:block}
 </div></div>
 <div id="perde"></div>
 <div id="hgi" onclick="this.classList.add('git')"><div class="dlk"></div><h1 aria-label="Dipsiz"><span style="--i:0">D</span><span style="--i:1">i</span><span style="--i:2">p</span><span style="--i:3">s</span><span style="--i:4">i</span><span style="--i:5">z</span></h1></div>
-<script type="module" src="js/game.js?v=3"></script>
+<script type="module" src="js/game.js?v=4"></script>
 <!-- HAK:start (tools/seo.mjs üretir) -->
 <section id="hg1-hak" data-ad="Dipsiz" hidden style="display:none"><h2>Dipsiz hakkında</h2><div><p>Dipsiz, küçük bir kara delikle başlayıp koca şehri yuttuğun bir oyun. Önce çiçekleri, tavukları, çitleri yutarsın; delik büyüdükçe arabalar, evler ve gökdelenler de sığar. Bir tur 90 saniye sürer.</p><p>Altınla deliğini geliştirir, şehirde bir şey kalmayınca sıradakine geçersin. Kasabadan adaya, şeker diyarından Ay'a on temalı şehir var; ondan sonra her numara yeni bir şehir kurar.</p><h3>Benzer ücretsiz oyunlar</h3><ul><li><a href="https://tassamet47.github.io/kazan-kepce/">Kazan Kepçe: canavar besleme oyunu</a></li><li><a href="https://tassamet47.github.io/kutsal-diyar/">Kutsal Diyar: köy kurma oyunu</a></li><li><a href="https://tassamet47.github.io/kose-donmece/">Köşe Dönmece: zengin olma oyunu</a></li><li><a href="https://tassamet47.github.io/kafa-hizasi/">Kafa Hizası: Valorant aim geliştirme sitesi</a></li><li><a href="https://tassamet47.github.io/kup-kup/">Küp Küp: resmi piksele çevirme</a></li><li><a href="https://tassamet47.github.io/tersten-soyle/">Tersten Söyle: sesi ters çevirme</a></li></ul></div></section>
 <!-- HAK:end -->
