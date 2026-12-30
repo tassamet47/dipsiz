@@ -1,6 +1,6 @@
 // Parça kutusu: bütün nesneler kodla çizilir, dosya indirilmez.
 import * as T from 'three';
-import { yumusat } from './gorsel.js?v=12';
+import { yumusat } from './gorsel.js?v=13';
 const C = new T.Color(), V = new T.Vector3(), Mx = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler();
 export class B {
   // d: 1 uzak (sade), 2 yakın (yuvarlatılmış, ayrıntılı); P: palet, r: gövde pürüzlülüğü, m: gövde metalliği
@@ -56,7 +56,14 @@ export class B {
     Mx.compose(new T.Vector3(dx, dy, dz), Q.setFromEuler(E.set(rx, ry, rz)), new T.Vector3(s, s, s)); for (let i = i0; i < this.p.length; i += 3) { V.fromArray(this.p, i).applyMatrix4(Mx).toArray(this.p, i); V.fromArray(this.n, i).applyQuaternion(Q).toArray(this.n, i); } return this;
   }
   get i() { return this.p.length; }
-  geo() { const g = new T.BufferGeometry(), a = (n, d, s) => g.setAttribute(n, new T.BufferAttribute(new Float32Array(d), s)); a('position', this.p, 3); g.setAttribute('normal', new T.BufferAttribute(yumusat(this.p, this.n, .45), 3)); a('color', this.c, 3); a('fx', this.f, 4); return g; }
+  geo() { const g = new T.BufferGeometry(), a = (n, d, s) => g.setAttribute(n, new T.BufferAttribute(new Float32Array(d), s)); a('position', this.p, 3); g.setAttribute('normal', new T.BufferAttribute(yumusat(this.p, this.n, .45), 3)); a('color', this.c, 3); a('fx', this.f, 4); return dizinle(g); }
+}
+// aynı köşeler birleşir: görüntü birebir aynı, köşe hesabı ve bellek azalır
+function dizinle(g) {
+  const A = Object.values(g.attributes), n = A[0].count, h = new Map(), ix = new Uint32Array(n), sec = [];
+  for (let i = 0; i < n; i++) { let k = ''; for (const a of A) for (let c = 0; c < a.itemSize; c++) k += Math.round(a.array[i * a.itemSize + c] * 4096) + ','; let j = h.get(k); if (j === undefined) { h.set(k, j = sec.length); sec.push(i); } ix[i] = j; }
+  for (const [k, a] of Object.entries(g.attributes)) { const s = a.itemSize, d = new Float32Array(sec.length * s); sec.forEach((i, j) => { for (let c = 0; c < s; c++) d[j * s + c] = a.array[i * s + c]; }); g.setAttribute(k, new T.BufferAttribute(d, s)); }
+  g.setIndex(new T.BufferAttribute(sec.length < 65536 ? new Uint16Array(ix) : ix, 1)); return g;
 }
 const METAL = new Set(['#cfd8e3', '#8fa3b8', '#8b93a8', '#aab4c8', '#8b93c8']);
 // gövde (renklenen kısım) malzemesi: [pürüz, metal]

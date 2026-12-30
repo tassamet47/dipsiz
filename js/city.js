@@ -1,6 +1,6 @@
 // Şehir üretici: aynı numara herkeste aynı şehri verir.
 import * as T from 'three';
-import { B, M, TEMA, YUZ } from './models.js?v=12';
+import { B, M, TEMA, YUZ } from './models.js?v=13';
 export const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const hash = n => { n = Math.imul(n ^ 0x9E3779B9, 0x85EBCA6B); n ^= n >>> 13; n = Math.imul(n, 0xC2B2AE35); return (n ^ n >>> 16) >>> 0; };
 const hsl = (h, s, l) => '#' + new T.Color().setHSL(((h % 360) + 360) % 360 / 360, s, l).getHexString();
@@ -137,7 +137,8 @@ export function suru(o, dt) { // taşıt hareketi
 // zemin örgüsü: katmanlı çokgenler, tek çizim
 export function zeminGeo(sh) {
   const b = new B(1, sh.tema), P = sh.tema, kim = c => c === P.yol ? 1 : c === P.cizgi ? 3 : c === P.water ? 4 : c === P.wood ? 6 : c === P.kal ? 2 : 0; // zemin türü shader'a gider
-  for (const z of sh.zem) { const n = z.p.length, q = z.k ? z.p.map(a => [a[0] * z.k, a[1] * z.k]) : z.p, v = a => [a[0], z.y, a[1]];
+  // üstteki katman önce çizilir: altında kalan yer derinlik testinde elenir, boşuna boyanmaz
+  for (const z of [...sh.zem].sort((a, b) => b.y - a.y)) { const n = z.p.length, q = z.k ? z.p.map(a => [a[0] * z.k, a[1] * z.k]) : z.p, v = a => [a[0], z.y, a[1]];
     const up = (a, c, d) => { const s = (c[1] - a[1]) * (d[0] - a[0]) - (c[0] - a[0]) * (d[1] - a[1]); s > 0 ? b.tri(v(a), v(c), v(d), z.c, kim(z.c)) : b.tri(v(a), v(d), v(c), z.c, kim(z.c)); };
     if (z.halka) { const h = z.halka; for (let i = 0; i < h - 1; i++) { const a = q[i], c = q[i + 1], d = q[n - 1 - i], e = q[n - 2 - i]; up(a, c, e); up(a, e, d); } }
     else { let cx = 0, cz = 0; for (const a of q) { cx += a[0] / n; cz += a[1] / n; } for (let i = 0; i < n; i++) up([cx, cz], q[i], q[(i + 1) % n]); }
