@@ -1,6 +1,6 @@
 // Parça kutusu: bütün nesneler kodla çizilir, dosya indirilmez.
 import * as T from 'three';
-import { yumusat } from './gorsel.js?v=17';
+import { yumusat } from './gorsel.js?v=18';
 const C = new T.Color(), V = new T.Vector3(), Mx = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler();
 export class B {
   // d: 1 uzak (sade), 2 yakın (yuvarlatılmış, ayrıntılı); P: palet, r: gövde pürüzlülüğü, m: gövde metalliği
