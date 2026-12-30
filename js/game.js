@@ -1,15 +1,15 @@
 import * as T from 'three';
-import * as I from './ilerleme.js?v=14'; import { tanit } from './ek.js?v=14';
-import { tarif, kur, zeminGeo, suru, rng, HUY, KOMBO } from './city.js?v=14';
-import { M, B, TEMA } from './models.js?v=14';
-import { Gorsel, Parcacik, hafifHepsi, ortamIsik, TUR, ortam, parcala, gurultu, koruyucu } from './gorsel.js?v=14';
-import { cal, ses, uyan, sarki, vurus, tempo } from './audio.js?v=14';
+import * as I from './ilerleme.js?v=15'; import { tanit } from './ek.js?v=15';
+import { tarif, kur, zeminGeo, suru, rng, HUY, KOMBO } from './city.js?v=15';
+import { M, B, TEMA } from './models.js?v=15';
+import { Gorsel, Parcacik, hafifHepsi, ortamIsik, TUR, ortam, parcala, gurultu, koruyucu } from './gorsel.js?v=15';
+import { cal, ses, uyan, sarki, vurus, tempo } from './audio.js?v=15';
 const $ = s => document.querySelector(s), el = id => document.getElementById(id), clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, k) => a + (b - a) * k;
 const KEY = 'dipsiz:v1', HEDEF = .86, SIG = .92; let SURE = 90, MU = null; // moddayken süre ve geliştirmeler geçici
 const UPS = [['boy', 'Boy', 'Daha büyük başla'], ['hiz', 'Hız', 'Daha hızlı kay'], ['istah', 'İştah', 'Her lokmada daha çok büyü'], ['mik', 'Mıknatıs', 'Yakındakileri çek'], ['kaz', 'Kazanç', 'Daha çok altın']];
 const RUTBE = ['Nokta', 'Kapak', 'Rögar', 'Kuyu', 'Çukur', 'Göçük', 'Obruk', 'Krater', 'Uçurum', 'Kara Delik'], RR = i => .55 * 1.4 ** i;
 export const D = { hiz: 4.8, hu: .4, q: 162, boy: 1.075, istah: .14, hizA: .07, mik: .13, kaz: .18, odul: 420, taban: 25, fiyat: 32, artis: 1.36 };
-const bos = () => ({ no: 1, altin: 0, up: { boy: 0, hiz: 0, istah: 0, mik: 0, kaz: 0 }, rekor: 0, tur: 0, top: 0, skin: 0, ses: 1, muz: 1, yut: 0, ser: {}, sinirsiz: 0 });
+const bos = () => ({ no: 1, altin: 0, up: { boy: 0, hiz: 0, istah: 0, mik: 0, kaz: 0 }, rekor: 0, tur: 0, top: 0, skin: 0, ses: 1, muz: 1, yut: 0, ser: {}, sinirsiz: 0, kol: 0 });
 let S; try { S = Object.assign(bos(), JSON.parse(localStorage.getItem(KEY) || '{}')); S.up = Object.assign(bos().up, S.up); } catch { S = bos(); }
 const kaydet = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { } };
 // Hediye kodları: küçük harfle yaz. Yeni kod = yeni satır, ne yapacağı işlevde; dönen yazı ekranda görünür.
@@ -87,6 +87,8 @@ const cer = new T.Mesh(new T.RingGeometry(.965, 1.2, 72, 1), new T.ShaderMateria
 if(tip>.5&&tip<1.5)c=mix(a,b,step(.5,m));else if(tip>1.5&&tip<2.5)c=mix(a,b,1.-smoothstep(.028,.034,length(vec2((m-.5)*6.28*1.03/n,r-1.028))));else if(tip>2.5&&tip<3.5){c=b;w=1.06+p*.05+.11*abs(m-.5)*2.;c=mix(a,b,step(1.045,r));}else if(tip>3.5&&tip<4.5)c=.6+.4*cos(6.283*(g+vec3(0.,.33,.67)));else if(tip>4.5)c=mix(a,b,step(.5,fract(g*n+(r-1.)*5.)));
 if(r>w)discard;float k=smoothstep(w,w-.012,r);if(r>w-.018)c=mix(c,vec3(1.),.35);gl_FragColor=vec4(c,k);\n#include <colorspace_fragment>\n}` })); cer.rotation.x = -Math.PI / 2;
 hole.add(duv, tab, cer);
+// gidilen yönü gösteren küçük ok, çerçevenin dışında
+const ok = new T.Mesh(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute([2.08, 0, 0, 1.28, 0, -.5, 1.28, 0, .5, 1.92, 0, 0, 1.36, 0, -.34, 1.36, 0, .34], 3)).setAttribute('color', new T.Float32BufferAttribute([0, 1].flatMap(c => Array(9).fill(c ? 1 : .01)), 3)), new T.MeshBasicMaterial({ vertexColors: true, depthFunc: T.LessEqualDepth, side: T.DoubleSide, transparent: true, opacity: 0, depthWrite: false })); ok.renderOrder = 6; hole.add(ok);
 // dış yüzey + hava
 const dis = new T.Mesh(new T.PlaneGeometry(900, 900), new T.MeshStandardMaterial({ depthWrite: false, roughness: .1, metalness: 0 })); dis.material.onBeforeCompile = s => { Object.assign(s.uniforms, { tN: nz, uT: U.t, uS: U.sinir, uKo: U.kopuk }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vW;').replace('#include <project_vertex>', '#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vW;uniform sampler2D tN;uniform float uT,uKo;uniform vec3 uS;').replace('#include <color_fragment>', `#include <color_fragment>
 vec4 d1=texture2D(tN,vW*.018+vec2(uT*.004,uT*.003)),d2=texture2D(tN,vW*.05-vec2(uT*.006,-uT*.005));float kn=uS.z>.5?length(vW)-uS.x:max(abs(vW.x)-uS.x,abs(vW.y)-uS.y);diffuseColor.rgb*=.68+.4*d1.b+.35*exp(-max(kn,0.)*.09);float kf=kn-2.2+d2.b*2.6+sin(uT*.5+d1.b*9.)*.5;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.95),smoothstep(1.5,.3,abs(kf))*.4*uKo);`).replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(normalize(vec3((d1.x+d2.x-1.)*.35,1.,(d1.y+d2.y-1.)*.35)),0.)).xyz);'); }; 
@@ -175,7 +177,7 @@ function adim(dt) {
   U.t.value += dt; const g = R.g; for (const k in g) g[k] = Math.max(0, g[k] - dt); R.ss -= dt; R.bsT -= dt; R.p = Math.max(0, R.p - dt * 3);
   if (R.st === 'oyna') { R.t -= dt; }
   // hız
-  const oy = R.st === 'oyna', sp0 = D.hiz * (R.r / .55) ** D.hu * (1 + D.hizA * seviye('hiz')) * (g.turbo ? 1.6 : 1) * (huy() === 'kaygan' ? 1.15 : 1), k = 1 - Math.exp(-dt * (huy() === 'kaygan' ? 2.6 : 15));
+  const oy = R.st === 'oyna', sp0 = D.hiz * (R.r / .55) ** D.hu * (1 + D.hizA * seviye('hiz')) * (g.turbo ? 1.6 : 1) * (huy() === 'kaygan' ? 1.15 : 1), k = 1 - Math.exp(-dt * (huy() === 'kaygan' ? 4.5 : 24));
   R.vx = lerp(R.vx, oy ? yon.x * sp0 : 0, k); R.vz = lerp(R.vz, oy ? yon.z * sp0 : 0, k); R.x += R.vx * dt; R.z += R.vz * dt;
   const b = sh.bound, pay = R.r * .55; if (b.t === 'c') { const d = Math.hypot(R.x, R.z), m = b.r - pay; if (d > m) { R.x *= m / d; R.z *= m / d; } } else { R.x = clamp(R.x, -b.x + pay, b.x - pay); R.z = clamp(R.z, -b.z + pay, b.z - pay); }
   // boy
@@ -219,7 +221,7 @@ function kamera(dt) {
   const oy = R.st === 'oyna' || R.st === 'hazir'; R.kam = Math.min(1, R.kam + dt * .5); const py = oy ? W * .06 : 0, yw = oy ? 3 + 3 * R.kam : 1.8; yay(K, 'x', tx, py, yw, dt); yay(K, 'z', tz, py, yw, dt); K.w = lerp(K.w, w, 1 - Math.exp(-dt * (oy && R.kam > .95 ? .8 : 2.2))); W = K.w;
   const d = Math.max(W / (2 * TA * asp), W * 1.2 / (2 * TA)); cam.position.set(K.x, Math.sin(EG) * d, K.z + Math.cos(EG) * d); cam.lookAt(K.x, 0, K.z); cam.near = d * .12; cam.far = d * 3 + 60; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
   const gz = 1.3 ** Math.ceil(Math.log(Math.max(W, asp > 1 ? W * 1.2 * asp : 0) * .95) / Math.log(1.3)), L = sun.shadow.camera, tk = gz * .12, /* gölge ağı basamaklı kayar, kenarlar kaynamaz */ sx = Math.round(K.x / tk) * tk, sz = Math.round(K.z / tk) * tk; const ky = asp < 1 ? 1.35 : 1; L.left = -gz * ky; L.right = gz * ky; L.top = gz * ky * 1.1; L.bottom = -gz * ky * 1.1; L.near = 1; L.far = gz * 6 + 120; L.updateProjectionMatrix(); sun.target.position.set(sx, 0, sz); sun.position.set(sx - gz * .9 - 20, gz * 1.9 + 45, sz + gz * .55 + 12); sun.shadow.bias = -.0006; sun.shadow.normalBias = .02 + gz * .0016;
-  const r = R.rg; hole.position.set(R.x, 0, R.z); const de = r * 2.4 + 1; duv.scale.set(r, de, r); duv.position.y = -de / 2; tab.scale.setScalar(r); tab.position.y = -de; cer.scale.setScalar(r); cer.position.y = .07 + r * .004; uD.p.value = R.p; U.h.value.set(R.x, R.z, r);
+  const r = R.rg; hole.position.set(R.x, 0, R.z); const de = r * 2.4 + 1; duv.scale.set(r, de, r); duv.position.y = -de / 2; tab.scale.setScalar(r); tab.position.y = -de; cer.scale.setScalar(r); cer.position.y = .07 + r * .004; { const g = R.st === 'oyna' && (yon.x || yon.z); ok.material.opacity += ((g ? .9 : 0) - ok.material.opacity) * .2; if (g) ok.rotation.y = -Math.atan2(yon.z, yon.x); ok.scale.setScalar(r); ok.position.y = .09 + r * .004; } uD.p.value = R.p; U.h.value.set(R.x, R.z, r);
   v3.set(R.x, 0, R.z).project(cam); const pw = rd.domElement.width, ph = rd.domElement.height; U.hs.value.set((v3.x + 1) / 2 * pw, (v3.y + 1) / 2 * ph, r * 1.9 / (2 * TA * d) * ph); U.hd.value = R.st === 'oyna' || R.st === 'final' ? v3.set(R.x, 0, R.z).distanceTo(cam.position) - r * .8 : 0;
   const hh = 1.2 + W * .07; gor.a.aoR = .35 + W * .022; gor.a.H = hh; gor.a.yog = (pal.night > .5 ? .2 : .07) / hh; gor.a.uz = (pal.night > .5 ? .22 : .12) / d;
   uW.o.value.set(K.x, 0, K.z); uW.k.value = Math.max(W, 14); uW.z.value = dpr * (asp < 1 ? 1 : 1.2);
@@ -323,14 +325,18 @@ document.addEventListener('click', e => { const b = e.target.closest('button,[da
   if (a === 'basla') basla(); else if (a === 'kapat') { cal.dugme(); kapat(); } else if (a === 'bit') { if (R.st === 'hazir') { if (I.mod()) { I.modCik(); perde(modKapa); return; } sifirla(); evCiz(); ekran('ev'); } else if (R.st === 'oyna') R.t = 0; }
   else if (a === 'devam') { cal.dugme(); if (sp.tohum != null) { perde(() => { yukle(tarif(0, rast())); giy(); basla(); }); } else eve(tarif(S.no)); } else if (a === 'baska') perde(() => { sifirla(); basla(); }); else if (a === 'rast') serbest(1 + Math.random() * 999999);
   else if (a === 'kodgir') kodGir(); else if (a === 'git') { const n = parseInt(el('kod').value.replace(/\D/g, ''), 10); n ? serbest(n) : el('kod').focus(); } else if (a === 'don') { history.replaceState(0, '', location.pathname); YOL = 1; eve(tarif(S.no)); } else if (a === 'paylas') paylas();
-  else if (a === 'ses') { S.ses ^= 1; ses(S.ses, S.muz); ayar(); kaydet(); } else if (a === 'muz') { S.muz ^= 1; ses(S.ses, S.muz); ayar(); kaydet(); } else if (a) pencere(a); });
+  else if (a === 'ses') { S.ses ^= 1; ses(S.ses, S.muz); ayar(); kaydet(); } else if (a === 'muz') { S.muz ^= 1; ses(S.ses, S.muz); ayar(); kaydet(); } else if (a === 'kol') { S.kol ^= 1; ayar(); kaydet(); cal.dugme(); } else if (a) pencere(a); });
 el('pen').addEventListener('click', e => { if (e.target === el('pen')) kapat(); });
-const ayar = () => { el('b-ses').textContent = 'Sesler: ' + (S.ses ? 'açık' : 'kapalı'); el('b-muz').textContent = 'Müzik: ' + (S.muz ? 'açık' : 'kapalı'); };
+const ayar = () => { document.body.classList.toggle('kayd', !S.kol); el('b-kol').innerHTML = 'Kontrol: ' + (S.kol ? 'sabit kol' : 'kaydırma') + `<small>${S.kol ? 'Ekranın altındaki kolu it' : 'Parmağını nereye kaydırırsan delik oraya döner'}</small>`; el('b-ses').textContent = 'Sesler: ' + (S.ses ? 'açık' : 'kapalı'); el('b-muz').textContent = 'Müzik: ' + (S.muz ? 'açık' : 'kapalı'); };
 // girdi: ekranın herhangi bir yerinde sürükle, ya da klavye
 let pp = null; const cv = el('oyun'), kol = el('kol'); // kol ekranın altında sabit durur, parmağın yönü hep kolun ortasına göre ölçülür
 const kolOku = e => { const r = kol.getBoundingClientRect(); let x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2; const d = Math.hypot(x, y), mx = 46; if (d > mx) { x *= mx / d; y *= mx / d; } const g = d < 8 ? 0 : Math.min(1, d / 34); if (g) hareket(); yon.x = d ? x / Math.min(d, mx) * g : 0; yon.z = d ? y / Math.min(d, mx) * g : 0; kol.firstElementChild.style.transform = `translate(${x}px,${y}px)`; };
-cv.addEventListener('pointerdown', e => { if (pp || e.target.closest('button')) return; uyan(); if (e.pointerType === 'mouse') document.body.classList.add('fare'); else document.body.classList.remove('fare'); pp = { id: e.pointerId }; cv.setPointerCapture(e.pointerId); kol.classList.add('on'); kolOku(e); });
-cv.addEventListener('pointermove', e => { if (pp && e.pointerId === pp.id) kolOku(e); });
+// kaydırma: yön, parmağın son ~14 pikseldeki gidişidir; ters yöne 10 piksel kaydırmak deliği döndürür. Parmak dururken delik gitmeye devam eder, kalkınca durur
+const KY = { x: 0, y: 0, u: 0, v: 0 }, kayBas = e => { KY.x = e.clientX; KY.y = e.clientY; KY.u = KY.v = 0; };
+const kayOku = e => { const x = e.clientX - KY.x, y = e.clientY - KY.y, d = Math.hypot(x, y); if (d < 2.5) return; KY.x = e.clientX; KY.y = e.clientY; const k = Math.exp(-d / 14); KY.u = KY.u * k + x / d * (1 - k); KY.v = KY.v * k + y / d * (1 - k); const g = Math.hypot(KY.u, KY.v); if (g < .12) return; hareket(); const q = Math.min(1, g * 2.5) / g; yon.x = KY.u * q; yon.z = KY.v * q; };
+const parmak = e => S.kol ? kolOku(e) : kayOku(e);
+cv.addEventListener('pointerdown', e => { if (pp || e.target.closest('button')) return; uyan(); if (e.pointerType === 'mouse') document.body.classList.add('fare'); else document.body.classList.remove('fare'); pp = { id: e.pointerId }; cv.setPointerCapture(e.pointerId); kol.classList.add('on'); S.kol ? kolOku(e) : kayBas(e); });
+cv.addEventListener('pointermove', e => { if (pp && e.pointerId === pp.id) parmak(e); });
 const birak = e => { if (pp && e.pointerId === pp.id) { pp = null; yon.x = yon.z = 0; kol.classList.remove('on'); kol.firstElementChild.style.transform = ''; } }; cv.addEventListener('pointerup', birak); cv.addEventListener('pointercancel', birak);
 const tus = new Set(), TU = { arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1], arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0] };
 const tusla = () => { let x = 0, z = 0; for (const k of tus) { x += TU[k][0]; z += TU[k][1]; } const d = Math.hypot(x, z) || 1; yon.x = x / d; yon.z = z / d; if (x || z) hareket(); };
