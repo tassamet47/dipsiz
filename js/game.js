@@ -1,9 +1,9 @@
 import * as T from 'three';
-import * as I from './ilerleme.js?v=13'; import { tanit } from './ek.js?v=13';
-import { tarif, kur, zeminGeo, suru, rng, HUY, KOMBO } from './city.js?v=13';
-import { M, B, TEMA } from './models.js?v=13';
-import { Gorsel, Parcacik, hafifHepsi, ortamIsik, TUR, ortam, parcala, gurultu, koruyucu } from './gorsel.js?v=13';
-import { cal, ses, uyan, sarki, vurus, tempo } from './audio.js?v=13';
+import * as I from './ilerleme.js?v=14'; import { tanit } from './ek.js?v=14';
+import { tarif, kur, zeminGeo, suru, rng, HUY, KOMBO } from './city.js?v=14';
+import { M, B, TEMA } from './models.js?v=14';
+import { Gorsel, Parcacik, hafifHepsi, ortamIsik, TUR, ortam, parcala, gurultu, koruyucu } from './gorsel.js?v=14';
+import { cal, ses, uyan, sarki, vurus, tempo } from './audio.js?v=14';
 const $ = s => document.querySelector(s), el = id => document.getElementById(id), clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, k) => a + (b - a) * k;
 const KEY = 'dipsiz:v1', HEDEF = .86, SIG = .92; let SURE = 90, MU = null; // moddayken süre ve geliştirmeler geçici
 const UPS = [['boy', 'Boy', 'Daha büyük başla'], ['hiz', 'Hız', 'Daha hızlı kay'], ['istah', 'İştah', 'Her lokmada daha çok büyü'], ['mik', 'Mıknatıs', 'Yakındakileri çek'], ['kaz', 'Kazanç', 'Daha çok altın']];
@@ -48,7 +48,7 @@ else if(K<5.5){float q=vW.y+a.b*.8;k*=.82+.18*sin(q*5.+b.b*4.)+.12*(c.b-.5);zR=.
 else{float q=fract(p.x*1.6);k*=.86+.2*fract(sin(floor(p.x*1.6)*91.7)*47.)-.35*smoothstep(.93,.98,q);zR=.8;}
 diffuseColor.rgb=k;}`).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=zR;').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif(vK<4.8||vK>5.2)normal=normalize((viewMatrix*vec4(normalize(vec3(zN.x,1.,zN.y)),0.)).xyz);');
 };
-const mN = new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1 });
+const mN = new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, shadowSide: T.DoubleSide });
 mN.onBeforeCompile = s => {
   Object.assign(s.uniforms, { uH: U.h, uHS: U.hs, uHD: U.hd, uG: U.gece, uT: U.t });
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 fx;varying vec4 vM;varying float vF;varying float vD;varying float vP;uniform vec3 uH;uniform float uG,uT;')
@@ -62,7 +62,7 @@ mN.onBeforeCompile = s => {
     .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vColor*vM.x*mix(1.,.12+.88*uG,vP);');
 };
 // deliğin önünü kapatmayan nesneler 'discard' içermeyen eşini kullanır: telefon GPU'su görünmeyen pikselleri baştan eler
-const mNs = new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1 }); mNs.onBeforeCompile = s => { mN.onBeforeCompile(s); s.fragmentShader = s.fragmentShader.replace(/if\(vF>\.5&&vD<uHD\)\{.*?discard;\}\}/, ''); }; mNs.customProgramCacheKey = () => 'sade';
+const mNs = new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, shadowSide: T.DoubleSide }); mNs.onBeforeCompile = s => { mN.onBeforeCompile(s); s.fragmentShader = s.fragmentShader.replace(/if\(vF>\.5&&vD<uHD\)\{.*?discard;\}\}/, ''); }; mNs.customProgramCacheKey = () => 'sade';
 const mK = new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, side: T.DoubleSide }); mK.onBeforeCompile = s => { mN.onBeforeCompile(s); s.fragmentShader = s.fragmentShader.replace('if(vF>.5&&vD<uHD)', 'if(false)'); }; mK.customProgramCacheKey = () => 'kirik';
 // gece ışık havuzları (lamba altı, far önü)
 const ISIK = { lamba: [3.1, 0], fener: [2.4, 0], tabela: [2.2, 1], otomat: [1.9, 1], ramen: [3, 1], bufe: [2.4, 0], neonev: [4.2, 1], kristalagac: [1.8, 1], holo: [2, 1], kazan: [1.8, 2] }, mI_ = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { g: U.gece, h: U.h }, vertexShader: 'attribute vec3 ic;varying vec2 q;varying vec3 c;varying vec2 w;void main(){q=position.xz;c=ic;vec4 p=instanceMatrix*vec4(position,1.);w=p.xz;gl_Position=projectionMatrix*viewMatrix*p;}', fragmentShader: 'varying vec2 q;varying vec3 c;varying vec2 w;uniform float g;uniform vec3 h;void main(){float r=length(q);if(r>1.||distance(w,h.xy)<h.z)discard;float k=1.-r;gl_FragColor=vec4(c*k*k*.85*g,1.);}' });
