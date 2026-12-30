@@ -1,6 +1,6 @@
 {
   "name": "Dipsiz", "short_name": "Dipsiz",
-  "description": "Küçük bir delikle başla, 90 saniyede şehri yut.",
+  "description": "Yut, karnında tut, binaya fırlat. 90 saniyede şehri bitir.",
   "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait",
   "background_color": "#ffffff", "theme_color": "#0b0810", "lang": "tr",
   "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }, { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }]

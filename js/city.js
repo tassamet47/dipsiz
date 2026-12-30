@@ -1,6 +1,6 @@
 // Şehir üretici: aynı numara herkeste aynı şehri verir.
 import * as T from 'three';
-import { B, M, TEMA, YUZ } from './models.js?v=16';
+import { B, M, TEMA, YUZ } from './models.js?v=17';
 export const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const hash = n => { n = Math.imul(n ^ 0x9E3779B9, 0x85EBCA6B); n ^= n >>> 13; n = Math.imul(n, 0xC2B2AE35); return (n ^ n >>> 16) >>> 0; };
 const hsl = (h, s, l) => '#' + new T.Color().setHSL(((h % 360) + 360) % 360 / 360, s, l).getHexString();
@@ -22,7 +22,7 @@ const PAL = {
 function randPal(r) { // sonsuz mod için uyumlu renkler
   const h = r() * 360, night = r() < .25 ? .9 : 0, h2 = h + [30, 150, 180, 210, -30][r() * 5 | 0], h3 = h + 90 + r() * 120, L = night ? .5 : .7, S = .35 + r() * .35;
   const wall = Array.from({ length: 5 }, (_, i) => hsl(h3 + i * 47, .45 + r() * .35, night ? .6 : .82)), lf = r() < .55 ? 90 + r() * 60 : r() * 360;
-  return { zemin: hsl(h, S, L), zemin2: hsl(h + 18, S, L - .06), yol: hsl(h2, .25, night ? .28 : r() < .5 ? .42 : .85), cizgi: hsl(h2 + 40, .8, .8), kal: hsl(h, S * .6, L + .12), dis: hsl(h2, .5, night ? .12 : .58), yan: hsl(h, .35, night ? .15 : .38), wall, roof: [hsl(h2, .6, .48), hsl(h3, .55, .45), hsl(h, .35, .4)], leaf: [hsl(lf, .5, .45), hsl(lf + 18, .55, .52), hsl(lf - 18, .45, .4)], accs: Array.from({ length: 5 }, (_, i) => hsl(h2 + i * 72, .85, .66)), acc: hsl(h2, .85, .6), acc2: hsl(h3, .7, .5), clay: [hsl(h + 10, .5, .66), hsl(h + 25, .5, .6)], tema: hsl(h2, .72, night ? .6 : .42), sky: hsl(h2, .5, night ? .2 : .88), gnd: hsl(h, .4, .6), night, sun: night ? '#b9c0ff' : r() < .3 ? '#ffd0a0' : '#fff1d6', sunI: night ? 1.9 : 2.5, amb: night ? 2.1 : 1.75 };
+  return { zemin: hsl(h, S, L), zemin2: hsl(h + 18, S, L - .06), yol: hsl(h2, .25, night ? .28 : r() < .5 ? .42 : .85), cizgi: hsl(h2 + 40, .8, .8), kal: hsl(h, S * .6, L + .12), dis: hsl(170 + ((h2 % 360) + 360) % 360 * .42, .55, night ? .12 : .58), yan: hsl(h, .35, night ? .15 : .38), wall, roof: [hsl(h2, .6, .48), hsl(h3, .55, .45), hsl(h, .35, .4)], leaf: [hsl(lf, .5, .45), hsl(lf + 18, .55, .52), hsl(lf - 18, .45, .4)], accs: Array.from({ length: 5 }, (_, i) => hsl(h2 + i * 72, .85, .66)), acc: hsl(h2, .85, .6), acc2: hsl(h3, .7, .5), clay: [hsl(h + 10, .5, .66), hsl(h + 25, .5, .6)], tema: hsl(h2, .72, night ? .6 : .42), sky: hsl(h2, .5, night ? .2 : .88), gnd: hsl(h, .4, .6), night, sun: night ? '#b9c0ff' : r() < .3 ? '#ffd0a0' : '#fff1d6', sunI: night ? 1.9 : 2.5, amb: night ? 2.1 : 1.75 };
 }
 
 export const HUY = {
