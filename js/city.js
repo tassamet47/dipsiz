@@ -1,6 +1,6 @@
 // Şehir üretici: aynı numara herkeste aynı şehri verir.
 import * as T from 'three';
-import { B, M, TEMA, YUZ } from './models.js?v=10';
+import { B, M, TEMA, YUZ } from './models.js?v=11';
 export const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const hash = n => { n = Math.imul(n ^ 0x9E3779B9, 0x85EBCA6B); n ^= n >>> 13; n = Math.imul(n, 0xC2B2AE35); return (n ^ n >>> 16) >>> 0; };
 const hsl = (h, s, l) => '#' + new T.Color().setHSL(((h % 360) + 360) % 360 / 360, s, l).getHexString();

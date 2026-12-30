@@ -1,5 +1,5 @@
-const CACHE='dipsiz-v13';
-const FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','js/ek.js?v=10','js/ilerleme.js?v=10','lib/three.module.min.js','js/game.js?v=10','js/city.js?v=10','js/models.js?v=10','js/gorsel.js?v=10','js/audio.js?v=10'];
+const CACHE='dipsiz-v14';
+const FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','js/ek.js?v=11','js/ilerleme.js?v=11','lib/three.module.min.js','js/game.js?v=11','js/city.js?v=11','js/models.js?v=11','js/gorsel.js?v=11','js/audio.js?v=11'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('dipsiz-')&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 const koy=(q,r)=>{if(r.ok||r.type==='opaque'){const c=r.clone();caches.open(CACHE).then(x=>x.put(q,c))}return r};
