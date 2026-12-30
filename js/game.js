@@ -1,9 +1,9 @@
 import * as T from 'three';
-import * as I from './ilerleme.js?v=11'; import { tanit } from './ek.js?v=11';
-import { tarif, kur, zeminGeo, suru, rng, HUY, KOMBO } from './city.js?v=11';
-import { M, B, TEMA } from './models.js?v=11';
-import { Gorsel, Parcacik, hafifHepsi, ortamIsik, TUR, ortam, parcala, gurultu, koruyucu } from './gorsel.js?v=11';
-import { cal, ses, uyan, sarki, vurus, tempo } from './audio.js?v=11';
+import * as I from './ilerleme.js?v=12'; import { tanit } from './ek.js?v=12';
+import { tarif, kur, zeminGeo, suru, rng, HUY, KOMBO } from './city.js?v=12';
+import { M, B, TEMA } from './models.js?v=12';
+import { Gorsel, Parcacik, hafifHepsi, ortamIsik, TUR, ortam, parcala, gurultu, koruyucu } from './gorsel.js?v=12';
+import { cal, ses, uyan, sarki, vurus, tempo } from './audio.js?v=12';
 const $ = s => document.querySelector(s), el = id => document.getElementById(id), clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, k) => a + (b - a) * k;
 const KEY = 'dipsiz:v1', HEDEF = .86, SIG = .92; let SURE = 90, MU = null; // moddayken süre ve geliştirmeler geçici
 const UPS = [['boy', 'Boy', 'Daha büyük başla'], ['hiz', 'Hız', 'Daha hızlı kay'], ['istah', 'İştah', 'Her lokmada daha çok büyü'], ['mik', 'Mıknatıs', 'Yakındakileri çek'], ['kaz', 'Kazanç', 'Daha çok altın']];
@@ -152,7 +152,7 @@ let R; // çalışan tur
 const seviye = k => MU ? MU[k] || 0 : sp.tohum != null ? 7 : S.up[k] + I.yet(k);
 function sifirla() {
   const r0 = .55 * D.boy ** seviye('boy');
-  R = { st: 'ev', x: sh.bas[0], z: sh.bas[1], vx: 0, vz: 0, r: r0, rg: r0, r0, m: ara(r0, egri.r, egri.n), ye: 0, n: 0, t: SURE, seri: 0, ss: 0, ek: 0, bs: 0, bt: 0, altin: 0, buyuk: null, rut: rutbe(r0), g: { turbo: 0, mik: 0, dev: 0 }, gi: 0, gg: [], kam: 0, p: 0, say: new Map(), yeni: r0 };
+  R = { st: 'ev', x: sh.bas[0], z: sh.bas[1], vx: 0, vz: 0, r: r0, rg: r0, r0, m: ara(r0, egri.r, egri.n), ye: 0, n: 0, t: SURE, seri: 0, ss: 0, ek: 0, bs: 0, bsT: 0, altin: 0, buyuk: null, rut: rutbe(r0), g: { turbo: 0, mik: 0, dev: 0 }, gi: 0, gg: [], kam: 0, p: 0, say: new Map(), yeni: r0 };
   for (const o of sh.objs) { if (o.st || o.eg || o.y || o.kay) { o.st = 0; o.y = 0; o.eg = 0; o.x = o.x0; o.z = o.z0; o.kc = 1; o.kay = 0; o.cek = 0; o.ol = 0; mat(o); } o.ol = 0; }
   for (const g of guc) g.visible = false;
   mevki = sh.types.map(t => ({ t, s: 0 })); for (const q of mevki) { let a = 1e9; for (const o of sh.objs) if (o.t === q.t && o.s < a) a = o.s; q.s = a / SIG; } mevki.sort((a, b) => a.s - b.s);
@@ -163,10 +163,10 @@ const huy = () => sp.huy;
 function yut(o) {
   o.st = 1; o.vy = 0; o.t0 = 0; o.dx = o.x - R.x; o.dz = o.z - R.z; const d = Math.hypot(o.dx, o.dz) || 1; o.ex = -o.dz / d; o.ez = o.dx / d; o.kd = d;
   R.n++; R.ye += o.w; R.m += o.v * (1 + D.istah * seviye('istah')); R.seri = R.ss > 0 ? R.seri + 1 : 0; R.ss = .55; R.say.set(o.t, (R.say.get(o.t) || 0) + 1); if (o.altin) { R.ek += 2 + Math.round(o.s * 3); yazi('+' + (2 + Math.round(o.s * 3)), 'al'); }
-  if (!R.buyuk || o.s > R.buyuk.s) R.buyuk = o; if (o.s > R.rg * .62) { R.bs = R.bt > 0 ? Math.min(5, R.bs + 1) : 1; R.bt = 5; const bo = R.bs >> 1; R.ek += bo; if (!R.sim) yazi(o.t.label + '!' + (bo ? ` +${bo}` : '')); } R.p = Math.min(1, R.p + .25 + o.s / R.rg * .5); if (!R.sim) { yutEfekt(o); if (YIKIL.has(o.t.ad) && yik(o)) o.ol = 1; cal.yut(o.s, R.seri); if (o.s > R.rg * .55) navigator.vibrate?.(o.s > 2 ? 22 : 9); }
+  if (!R.buyuk || o.s > R.buyuk.s) R.buyuk = o; if (o.s > R.rg * .62) { R.bs = R.bsT > 0 ? Math.min(5, R.bs + 1) : 1; R.bsT = 5; const bo = R.bs >> 1; R.ek += bo; if (!R.sim) yazi(o.t.label + '!' + (bo ? ` +${bo}` : '')); } R.p = Math.min(1, R.p + .25 + o.s / R.rg * .5); if (!R.sim) { yutEfekt(o); if (YIKIL.has(o.t.ad) && yik(o)) o.ol = 1; cal.yut(o.s, R.seri); if (o.s > R.rg * .55) navigator.vibrate?.(o.s > 2 ? 22 : 9); }
 }
 function adim(dt) {
-  U.t.value += dt; const g = R.g; for (const k in g) g[k] = Math.max(0, g[k] - dt); R.ss -= dt; R.bt -= dt; R.p = Math.max(0, R.p - dt * 3);
+  U.t.value += dt; const g = R.g; for (const k in g) g[k] = Math.max(0, g[k] - dt); R.ss -= dt; R.bsT -= dt; R.p = Math.max(0, R.p - dt * 3);
   if (R.st === 'oyna') { R.t -= dt; }
   // hız
   const oy = R.st === 'oyna', sp0 = D.hiz * (R.r / .55) ** D.hu * (1 + D.hizA * seviye('hiz')) * (g.turbo ? 1.6 : 1) * (huy() === 'kaygan' ? 1.15 : 1), k = 1 - Math.exp(-dt * (huy() === 'kaygan' ? 2.6 : 15));
