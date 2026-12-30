@@ -1,4 +1,4 @@
-const CACHE='dipsiz-v21';
+const CACHE='dipsiz-v22';
 const FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','js/ek.js?v=18','js/ilerleme.js?v=18','lib/three.module.min.js','js/game.js?v=18','js/city.js?v=18','js/models.js?v=18','js/gorsel.js?v=18','js/audio.js?v=18'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('dipsiz-')&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
