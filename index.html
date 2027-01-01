@@ -34,6 +34,7 @@ h1,h2,.u,.ana{font-family:Unbounded,Rubik,sans-serif;font-weight:900;letter-spac
 body[data-e=ev] #ev,body[data-e=son] #son{display:flex;flex-direction:column;align-items:center}body[data-e=oyun] #oyun{display:block}
 body:has(#pen.on) .ek{visibility:hidden}
 .ko,#ev h1,#ev p,.ups b,.alt4 b,#toast,#ipu,.yz,#sure,#son h2,#son p,#s-p,#para{color:#fff;-webkit-text-stroke:5px var(--k);paint-order:stroke fill}
+.ikinci{min-height:46px;padding:6px 22px;border-radius:99px;background:var(--k);color:#fff;border:3px solid #fff;font:700 17px Rubik,sans-serif}.ikinci:active{transform:translateY(2px)}
 .ana{background:#ffd23f;color:var(--k);font-size:22px;border:4px solid var(--k);border-radius:99px;padding:15px 20px 16px;width:min(270px,76vw);box-shadow:0 5px 0 var(--k),inset 0 3px 0 #fff9}.ana:active{transform:translateY(4px);box-shadow:0 1px 0 var(--k)}
 /* açılış */
 #ev{pointer-events:none;gap:8px}#ev>*{pointer-events:auto}#ev h1{font-size:clamp(26px,8.500vw,38px);-webkit-text-stroke-width:9px;text-align:center;margin-top:34px;overflow-wrap:anywhere}#ev p{font-weight:700;font-size:14.500px;text-align:center;max-width:320px;text-wrap:balance}
@@ -88,7 +89,7 @@ body:has(#pen.on) .ek{visibility:hidden}
 <canvas id="cv"></canvas><div aria-hidden="true" style="position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 60%,#10161c3d 100%)"></div>
 <main id="ev" class="ek">
   <div id="para">0</div><h1 id="ad">Dipsiz</h1><p id="ilt"></p><div class="cubuk"><i id="ilr" style="transform:scaleX(0)"></i></div><p id="huy"></p>
-  <div class="alta"><div class="ups" id="ups"></div><button class="ana" data-a="basla">Oyna</button>
+  <div class="alta"><div class="ups" id="ups"></div><button class="ana" data-a="basla">Oyna</button><button class="ikinci" data-a="coop">Birlikte oyna</button>
   <div class="alt4"><button id="b-zar" data-a="rast"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.500 8.500h.01M15.500 8.500h.01M12 12h.01M8.500 15.500h.01M15.500 15.500h.01"/></svg></span><b>Değiştir</b></button><button id="b-yol" data-a="don"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20c0-6 14-4 14-10a4 4 0 0 0-8 0c0 2 4 3 4 3M5 20h.01"/></svg></span><b>Yolculuk</b></button><button data-il="gorev"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.500l1.500 1.500L9 5M5 13l1.500 1.500L9 11.500M5 19.500 6.500 21 9 18M12.500 6.500H20M12.500 13H20M12.500 19.500H20"/></svg></span><b>Görevler</b></button><button data-a="menu"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/></svg></span><b>Diğer</b></button></div></div>
 </main>
 <div id="oyun" class="ek"><div id="dokun"></div><div id="saat"><span id="sure">90</span></div><button id="b-dur" data-a="dur" aria-label="Duraklat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></button>
@@ -109,7 +110,8 @@ body:has(#pen.on) .ek{visibility:hidden}
 </div></div>
 <div id="perde"></div>
 <div id="hgi" onclick="this.classList.add('git')"><div class="dlk"></div><h1 aria-label="Dipsiz"><span style="--i:0">D</span><span style="--i:1">i</span><span style="--i:2">p</span><span style="--i:3">s</span><span style="--i:4">i</span><span style="--i:5">z</span></h1></div>
-<script type="module" src="js/game.js?v=18"></script>
+<script src="oda.js?v=2"></script>
+<script type="module" src="js/game.js?v=19"></script>
 <!-- HAK:start (tools/seo.mjs üretir) -->
 <section id="hg1-hak" data-ad="Dipsiz" hidden style="display:none"><h2>Dipsiz hakkında</h2><div><p>Dipsiz, küçük bir kara delikle başlayıp koca şehri yuttuğun bir oyun. Önce çiçekleri, tavukları, çitleri yutarsın; delik büyüdükçe arabalar, evler ve gökdelenler de sığar. Bir tur 90 saniye sürer.</p><p>Altınla deliğini geliştirir, şehirde bir şey kalmayınca sıradakine geçersin. Kasabadan adaya, şeker diyarından Ay'a on temalı şehir var; ondan sonra her numara yeni bir şehir kurar.</p><p>Ana oyunun yanında Günün Şehri, Otuz Saniye ve Nokta Kadar gibi kısa modlar açılır. Her gün yenilenen görevler, haftalık görevler, başarımlar, günlük hediye ve bilgi kartlarından oluşan bir albüm var. Kaydını bir kodla başka cihaza taşıyabilir, yazıyı büyütüp hareketi azaltabilirsin.</p><h3>Benzer ücretsiz oyunlar</h3><ul><li><a href="https://tassamet47.github.io/kazan-kepce/">Kazan Kepçe: canavar besleme oyunu</a></li><li><a href="https://tassamet47.github.io/kutsal-diyar/">Kutsal Diyar: köy kurma oyunu</a></li><li><a href="https://tassamet47.github.io/kose-donmece/">Köşe Dönmece: zengin olma oyunu</a></li><li><a href="https://tassamet47.github.io/kafa-hizasi/">Kafa Hizası: Valorant aim geliştirme sitesi</a></li><li><a href="https://tassamet47.github.io/kup-kup/">Küp Küp: resmi piksele çevirme</a></li><li><a href="https://tassamet47.github.io/tersten-soyle/">Tersten Söyle: sesi ters çevirme</a></li></ul></div></section>
 <!-- HAK:end -->
